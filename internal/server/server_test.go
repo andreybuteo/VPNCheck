@@ -333,3 +333,57 @@ func TestSuccessfulSessionRotatesRelaunchToken(t *testing.T) {
 	}
 	authedClient(t, s)
 }
+
+// A second program start asks the running instance to focus its open tab
+// instead of opening a new one; it is authorised by the launch token only.
+func TestFocusEndpoint(t *testing.T) {
+	s, _ := newTestServer(t)
+	focus := func(token string) (int, string) {
+		req, _ := http.NewRequest(http.MethodPost, s.BaseURL()+"/api/instance/focus", nil)
+		if token != "" {
+			req.Header.Set(launchHeader, token)
+		}
+		resp, err := noRedirectClient().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	if code, _ := focus(""); code != http.StatusForbidden {
+		t.Fatalf("no token: want 403, got %d", code)
+	}
+	if code, _ := focus("wrong"); code != http.StatusForbidden {
+		t.Fatalf("wrong token: want 403, got %d", code)
+	}
+	if code, body := focus(s.LaunchToken()); code != http.StatusOK || !strings.Contains(body, `"ui":0`) {
+		t.Fatalf("no tab: %d %s", code, body)
+	}
+	// Open a tab (SSE), then a second start must see it and the tab gets "focus".
+	c, _ := authedClient(t, s)
+	c.Timeout = 0
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, s.BaseURL()+"/api/events", nil)
+	resp, err := c.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	for s.hub.ClientCount() == 0 {
+		time.Sleep(2 * time.Millisecond)
+	}
+	if code, body := focus(s.LaunchToken()); code != http.StatusOK || !strings.Contains(body, `"ui":1`) {
+		t.Fatalf("with tab: %d %s", code, body)
+	}
+	rd := bufio.NewReader(resp.Body)
+	var got string
+	for !strings.Contains(got, "event: focus") {
+		line, err := rd.ReadString('\n')
+		if err != nil {
+			t.Fatalf("read: %v (so far %q)", err, got)
+		}
+		got += line
+	}
+}

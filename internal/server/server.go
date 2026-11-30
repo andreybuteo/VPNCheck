@@ -32,6 +32,8 @@ import (
 const (
 	cookieName = "vpncheck_session"
 	csrfHeader = "X-VPNCheck-CSRF"
+	// launchHeader carries the launch token of a second program start.
+	launchHeader = "X-VPNCheck-Launch"
 )
 
 // Config configures the server.
@@ -189,6 +191,7 @@ func (s *Server) routes() {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now().UTC()})
 	})
 	s.mux.HandleFunc("GET /api/instance", s.handleInstance) // unauthenticated, minimal
+	s.mux.HandleFunc("POST /api/instance/focus", s.handleFocus) // authorised by the launch token
 	s.mux.Handle("/", s.staticHandler())
 }
 
@@ -301,6 +304,25 @@ func (s *Server) handleSessionInfo(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) handleInstance(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("X-VPNCheck-Instance", app.Name)
 	writeJSON(w, http.StatusOK, map[string]any{"app": app.Name, "version": app.Version})
+}
+
+// handleFocus is called by a second launch of the program (the shortcut
+// clicked again). It is authorised by the launch token from instance.json,
+// which only this user can read. If a UI tab is connected, the tab is asked
+// to draw attention to itself and the caller opens no new tab.
+func (s *Server) handleFocus(w http.ResponseWriter, r *http.Request) {
+	s.launchMu.Lock()
+	token := s.launchToken
+	s.launchMu.Unlock()
+	if subtle.ConstantTimeCompare([]byte(r.Header.Get(launchHeader)), []byte(token)) != 1 {
+		http.Error(w, "invalid launch token", http.StatusForbidden)
+		return
+	}
+	n := s.hub.ClientCount()
+	if n > 0 {
+		s.hub.Publish("focus", map[string]any{})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ui": n})
 }
 
 func (s *Server) handleQuit(w http.ResponseWriter, _ *http.Request) {

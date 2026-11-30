@@ -1,7 +1,7 @@
 // Entry point: start-up, language, live events, rendering and the wiring of
 // controls that are not owned by a single module.
 import { t, lang, effectiveLang, cachedLang, loadCatalog, translateDOM } from "./i18n.js";
-import { $, S, settings, apiJSON, normalizeView, refreshState, saveSettings, banner, removeBanner, isRunning, speedActive } from "./core.js";
+import { $, S, settings, apiJSON, normalizeView, refreshState, saveSettings, banner, removeBanner, isRunning, speedActive, toast } from "./core.js";
 import { renderHeader, renderControls, renderEnv, renderLangSelect, applyTheme, updateStartButton } from "./header.js";
 import { renderSummary, renderStatus, renderCards, renderDetails, renderVerdicts, startRun, stopRun, saveReport } from "./run.js";
 import { renderSpeed, renderSpeedHistory, startSpeed } from "./speed.js";
@@ -88,6 +88,21 @@ async function init() {
 // ---------- live events ----------
 // EventSource cannot send headers; the server keeps the language of the last
 // API request, which every action of this page sends.
+// attention flashes the tab title (it keeps the "VPN Check" prefix, by which
+// the second launch finds the browser window) and shows a hint.
+function attention() {
+  try { window.focus(); } catch {}
+  toast(t("VPN Check уже открыт в этой вкладке"));
+  clearInterval(S.flashTimer);
+  const base = "VPN Check " + ((S.state && S.state.app && S.state.app.version) || "");
+  let n = 0;
+  S.flashTimer = setInterval(() => {
+    n++;
+    document.title = n % 2 ? "VPN Check ● " + t("уже открыто здесь") : base;
+    if (n >= 12 || (n > 1 && document.visibilityState === "visible" && document.hasFocus())) { clearInterval(S.flashTimer); document.title = base; }
+  }, 700);
+}
+
 function openSSE() {
   const es = new EventSource("/api/events");
   S.sse = es;
@@ -116,6 +131,9 @@ function openSSE() {
   es.addEventListener("speed.started", (e) => { S.speedView = null; S.state.speed.current = JSON.parse(e.data).progress; renderHeader(); scheduleRender(); });
   es.addEventListener("speed.progress", (e) => { if (!S.state.speed) return; S.state.speed.current = JSON.parse(e.data).progress; scheduleRender(); });
   es.addEventListener("speed.finished", async () => { try { await refreshState(); renderAll(); } catch {} });
+  // The shortcut was clicked again while this tab is open: no new tab is opened,
+  // this one asks for attention instead.
+  es.addEventListener("focus", attention);
   es.addEventListener("run.finished", async () => {
     try { await refreshState(); if (!S.viewingHistory) S.view = S.state.current; renderAll(); } catch {}
   });

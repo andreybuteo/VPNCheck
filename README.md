@@ -88,7 +88,7 @@ or Clash TUN), local proxy ports and VPN client processes (processes of other us
 without root), the GNOME or KDE proxy settings and `HTTP(S)_PROXY`. Data lives in
 `~/.local/share/VPNCheck`. A static binary, no dependencies; tested on Ubuntu 26.04.
 
-Closing the browser tab does not stop the program; use the power button in the header. Command line:
+Closing the browser tab does not stop the program; use the power button in the header. Starting it again does not open a second tab: an open tab is brought forward and flashes its title. Command line:
 `--no-browser`, `--port N`, `--data-dir PATH`, `--version`, `--demo` (fabricated results and no
 network at all, for trying the interface).
 

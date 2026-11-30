@@ -26,3 +26,6 @@ func openBrowser(url string) error {
 	go func() { _ = cmd.Wait() }()
 	return nil
 }
+
+// raiseWindow is not available here: the open tab flashes its title instead.
+func raiseWindow(string) bool { return false }

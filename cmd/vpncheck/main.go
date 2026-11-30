@@ -75,6 +75,13 @@ func run(port int, noBrowser bool, dataDirOverride string, demoMode bool) error 
 	if info, ok := readInstance(instPath); ok && instanceAlive(info) {
 		logger.Printf("уже запущен экземпляр на порту %d, открываю его", info.Port)
 		launchURL := fmt.Sprintf("http://127.0.0.1:%d/session?t=%s", info.Port, info.Token)
+		// A tab with the interface is already open: bring it forward instead of
+		// opening another one. Only when no tab is connected is a new one opened.
+		if !noBrowser && focusInstance(info) > 0 {
+			raiseWindow(app.Name)
+			logger.Printf("интерфейс уже открыт во вкладке, новая не открывается")
+			return nil
+		}
 		if !noBrowser && openBrowser(launchURL) == nil {
 			return nil
 		}
@@ -237,6 +244,35 @@ func writeInstance(path string, info instanceInfo) error {
 
 // instanceAlive checks that the recorded port is served by VPN Check and not by
 // an unrelated process that happened to reuse the port.
+// focusInstance asks the running instance to draw attention to its open
+// tab and returns how many interface tabs are connected (0 on any error).
+func focusInstance(info instanceInfo) int {
+	c := &http.Client{
+		Timeout: 1500 * time.Millisecond,
+		Transport: &http.Transport{
+			Proxy:       nil,
+			DialContext: (&net.Dialer{Timeout: time.Second}).DialContext,
+		},
+	}
+	req, err := http.NewRequest(http.MethodPost, "http://127.0.0.1:"+strconv.Itoa(info.Port)+"/api/instance/focus", nil)
+	if err != nil {
+		return 0
+	}
+	req.Header.Set("X-VPNCheck-Launch", info.Token)
+	resp, err := c.Do(req)
+	if err != nil {
+		return 0
+	}
+	defer resp.Body.Close()
+	var out struct {
+		UI int `json:"ui"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&out) != nil {
+		return 0
+	}
+	return out.UI
+}
+
 func instanceAlive(info instanceInfo) bool {
 	c := &http.Client{
 		Timeout: 1500 * time.Millisecond,
