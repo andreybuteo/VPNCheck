@@ -109,7 +109,7 @@ var geoMarkers = []string{
 	"is not available in your location", "unavailable in your region", "unavailable in your country",
 	"not supported in your region", "unsupported region", "unsupported location", "unsupported_country",
 	"access to this service is not available from your location", "unavailable for legal reasons",
-	"недоступен в вашем регионе", "недоступен в вашей стране",
+	"user location is not supported", "недоступен в вашем регионе", "недоступен в вашей стране",
 }
 
 // detectGeoBlock recognises "not available in your country" answers.

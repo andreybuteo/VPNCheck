@@ -218,6 +218,14 @@ details.fold > summary:focus-visible { outline: 2px solid var(--accent); outline
 .segmented button:focus-visible { outline-offset: -2px; }
 .segmented.seg-small button { padding: 3px 9px; font-size: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* "What to check": one row per kind of service; the kind button selects the whole row */
+#selectFast { display: grid; gap: 7px; }
+.cat-row { display: grid; grid-template-columns: 200px 1fr; gap: 10px; align-items: start; }
+.cat-toggle { display: inline-flex; gap: 7px; align-items: center; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: start; }
+.cat-toggle .cat-box { flex: none; width: 13px; height: 13px; border: 1.5px solid var(--border-strong); border-radius: 3px; }
+.cat-toggle[data-state="all"] .cat-box { background: var(--accent); border-color: var(--accent); }
+.cat-toggle[data-state="some"] .cat-box { border-color: var(--accent); background: linear-gradient(var(--accent), var(--accent)) center / 7px 2px no-repeat; }
+@media (max-width: 760px) { .cat-row { grid-template-columns: 1fr; gap: 4px; } }
 .chip {
   border: 1px solid var(--border-strong); background: var(--panel); border-radius: 999px;
   padding: 3px 10px; cursor: pointer; font-size: 12px; color: var(--muted);

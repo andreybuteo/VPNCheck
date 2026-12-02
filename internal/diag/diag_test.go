@@ -114,3 +114,17 @@ func TestGeoBlockOnlyDirectRouteIsRoutingAdvice(t *testing.T) {
 		t.Fatalf("%+v", v[0])
 	}
 }
+
+// A transport failure without its own verdict (here "network unreachable")
+// must not leave the group "ok".
+func TestUnreachableIsNotOK(t *testing.T) {
+	ep := model.Endpoint{ID: "n", GroupID: "notion", Group: "Notion", Host: "www.notion.so", Kind: model.KindTLS, Enabled: true}
+	run := &model.Run{Route: model.RouteConfig{Mode: model.RouteSystem}, Endpoints: []model.Endpoint{ep},
+		Results: []model.ProbeResult{{EndpointID: "n", GroupID: "notion", Host: ep.Host, Kind: model.KindTLS, Attempt: 1, Route: model.RouteConfig{Mode: model.RouteSystem},
+			Transport: model.Transport{OK: false, FailedStage: model.StageTCP, ErrorKind: model.ErrUnreachable, ErrorText: "connect: network is unreachable"},
+			Outcome:   model.Outcome{Code: "tcp_unreachable", Level: model.LevelError}}}}
+	vs := Analyze(run, Context{PrimaryRoute: run.Route})
+	if len(vs) != 1 || vs[0].Code != "unreachable" || vs[0].Level != model.LevelError {
+		t.Fatalf("%+v", vs)
+	}
+}

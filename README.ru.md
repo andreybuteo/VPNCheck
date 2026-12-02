@@ -8,8 +8,12 @@
 [как запустить](#скачать-и-запустить) · [страница проекта](https://andreybuteo.github.io/VPNCheck/)
 
 Локальная утилита для Windows, macOS и Linux: показывает доступность и задержки контрольных узлов
-OpenAI/ChatGPT, Anthropic/Claude, Autodesk Fusion, Google, YouTube, Telegram, GitHub, Docker,
-npm, PyPI, Hugging Face, Microsoft и Cloudflare через текущий VPN или явно заданный прокси.
+через текущий VPN или явно заданный прокси. Группы выбираются по типам в «Что проверять»: ИИ
+(OpenAI/ChatGPT, Anthropic/Claude, Google Gemini, GitHub Copilot, Perplexity, Cursor, xAI Grok),
+разработка (GitHub, Docker, npm, PyPI, Hugging Face), мессенджеры и соцсети (Telegram, Discord,
+WhatsApp, Instagram/Facebook, X, LinkedIn), работа (Google, Google Drive, Microsoft, Autodesk Fusion,
+Notion, Figma, Zoom), видео и музыка (YouTube, Spotify, Netflix), «местные сайты напрямую» и свои
+адреса. Нажатие на тип выбирает или снимает всю строку; новые группы 6.1 по умолчанию выключены.
 Один файл (`VPNCheck.exe` или `vpncheck`), без установки, без прав администратора, без облака и аккаунтов.
 
 Программа проверяет **доступность контрольных узлов**, а не гарантирует работу приложений.

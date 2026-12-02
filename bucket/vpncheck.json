@@ -1,8 +1,8 @@
 {
     "architecture": {
         "64bit": {
-            "hash": "1fac4e5869cae25186b1ec51796c3e7217f8003f66b3a8d4c84e87ccf4b612a5",
-            "url": "https://github.com/andreybuteo/VPNCheck/releases/download/v6.0/VPNCheck-windows-amd64.zip"
+            "hash": "88d4b6be06d0e936aeac6eb1e27db3f4d972dcb13d882f263d0a6efa674cafa3",
+            "url": "https://github.com/andreybuteo/VPNCheck/releases/download/v6.1/VPNCheck-windows-amd64.zip"
         }
     },
     "autoupdate": {
@@ -23,5 +23,5 @@
             "VPN Check"
         ]
     ],
-    "version": "6.0"
+    "version": "6.1"
 }

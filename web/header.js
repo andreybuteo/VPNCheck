@@ -6,6 +6,7 @@ import {
   routeLabel, proxyKindName, confName,
 } from "./core.js";
 import { updateSpeedButton } from "./speed.js";
+import { renderAll } from "./app.js";
 import { renderDrawer } from "./drawer.js";
 
 // ---------- header ----------
@@ -117,6 +118,12 @@ export function renderLangSelect() {
 }
 
 // ---------- "what to check" ----------
+// Kinds of services, in the order they are shown.
+const CATEGORY_ORDER = ["ai", "dev", "social", "work", "media", "direct", "infra", "own"];
+export function categoryName(c) {
+  return { ai: t("ИИ"), dev: t("Разработка"), social: t("Мессенджеры и соцсети"), work: t("Работа"), media: t("Видео и музыка"),
+    direct: t("Местные сайты напрямую"), infra: t("Контрольные"), own: t("Свои адреса") }[c] || c;
+}
 export function selectedIDs() {
   const enabled = new Set(registry().filter(e => e.enabled).map(e => e.id));
   return (settings().selectedEndpoints || []).filter(id => enabled.has(id));
@@ -128,34 +135,45 @@ export function renderControls() {
   $("selectStability").hidden = s.mode !== "stability";
   for (const b of $("filterSwitch").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.filter === S.filter));
 
-  // group chips
+  // group chips, one row per category: a category button selects or clears
+  // the whole kind, then the groups of that kind
   const sel = new Set(selectedIDs());
   const groups = new Map();
+  const catOf = new Map(((S.state.registry && S.state.registry.groups) || []).map(g => [g.id, g.category || "own"]));
   for (const e of registry()) {
     if (!e.enabled) continue;
-    if (!groups.has(e.groupId)) groups.set(e.groupId, { id: e.groupId, name: t(e.group), ids: [] });
+    if (!groups.has(e.groupId)) groups.set(e.groupId, { id: e.groupId, name: t(e.group), ids: [], cat: catOf.get(e.groupId) || "own" });
     groups.get(e.groupId).ids.push(e.id);
   }
-  const chips = [];
-  for (const g of groups.values()) {
-    const n = g.ids.filter(id => sel.has(id)).length;
-    chips.push(el("button", {
-      type: "button", class: "chip", "aria-pressed": String(n > 0), title: n > 0 ? t("Исключить группу") : t("Включить группу"),
-      onclick: () => {
-        const cur = new Set(selectedIDs());
-        if (n > 0) g.ids.forEach(id => cur.delete(id)); else g.ids.forEach(id => cur.add(id));
-        s.selectedEndpoints = [...cur]; saveSettings(); renderControls(); updateStartButton();
-      },
-    }, g.name, el("span", { class: "cnt", text: `${n}/${g.ids.length}` })));
+  // before the first check the cards follow the choice, so the whole page is redrawn
+  const save = (cur) => { s.selectedEndpoints = [...cur]; saveSettings(); renderAll(); updateStartButton(); };
+  const rows = [];
+  for (const cat of CATEGORY_ORDER) {
+    const list = [...groups.values()].filter(g => g.cat === cat);
+    if (!list.length) continue;
+    const ids = list.flatMap(g => g.ids);
+    const on = ids.filter(id => sel.has(id)).length;
+    const head = el("button", {
+      type: "button", class: "cat-toggle", "aria-pressed": String(on === ids.length), dataset: { state: on === 0 ? "none" : on === ids.length ? "all" : "some" },
+      title: on === ids.length ? t("Снять весь тип") : t("Выбрать весь тип"),
+      onclick: () => { const cur = new Set(selectedIDs()); if (on === ids.length) ids.forEach(id => cur.delete(id)); else ids.forEach(id => cur.add(id)); save(cur); },
+    }, el("span", { class: "cat-box" }), categoryName(cat));
+    const chips = list.map(g => {
+      const n = g.ids.filter(id => sel.has(id)).length;
+      return el("button", {
+        type: "button", class: "chip", "aria-pressed": String(n > 0), title: n > 0 ? t("Исключить группу") : t("Включить группу"),
+        onclick: () => { const cur = new Set(selectedIDs()); if (n > 0) g.ids.forEach(id => cur.delete(id)); else g.ids.forEach(id => cur.add(id)); save(cur); },
+      }, g.name, el("span", { class: "cnt", text: `${n}/${g.ids.length}` }));
+    });
+    rows.push(el("div", { class: "cat-row" }, head, el("div", { class: "chips" }, ...chips)));
   }
-  if (chips.length) {
+  if (rows.length) {
     const all = [...groups.values()].every(g => g.ids.every(id => sel.has(id)));
-    chips.push(el("button", { type: "button", class: "btn-link", onclick: () => {
-      s.selectedEndpoints = all ? [] : registry().filter(e => e.enabled).map(e => e.id);
-      saveSettings(); renderControls(); updateStartButton();
-    } }, all ? t("Снять все") : t("Выбрать все")));
+    rows.push(el("div", { class: "cat-row" }, el("span"), el("div", { class: "chips" }, el("button", { type: "button", class: "btn-link", onclick: () => {
+      save(all ? [] : registry().filter(e => e.enabled).map(e => e.id));
+    } }, all ? t("Снять все") : t("Выбрать все")))));
   }
-  $("selectFast").replaceChildren(...chips);
+  $("selectFast").replaceChildren(...rows);
   const total = [...groups.values()];
   const selGroups = total.filter(g => g.ids.some(id => sel.has(id))).length;
   $("selectSummary").textContent = s.mode === "stability"

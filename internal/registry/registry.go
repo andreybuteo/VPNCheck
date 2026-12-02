@@ -25,7 +25,7 @@ import (
 )
 
 // ProfileVersion is bumped whenever default.json changes materially.
-const ProfileVersion = 3
+const ProfileVersion = 4
 
 const fileName = "registry.json"
 
@@ -95,9 +95,15 @@ func Load(st *store.Store) (*Registry, LoadInfo) {
 // the user's file does not know about yet (they keep their default state).
 func mergeNewDefaults(eps []model.Endpoint) []model.Endpoint {
 	have := map[string]bool{}
+	kept := eps[:0:0]
 	for _, e := range eps {
+		if retiredIDs[e.ID] && !e.Custom {
+			continue // a built-in point that later versions removed
+		}
+		kept = append(kept, e)
 		have[e.ID] = true
 	}
+	eps = kept
 	for _, d := range Defaults() {
 		if !have[d.ID] {
 			eps = append(eps, d)

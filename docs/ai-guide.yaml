@@ -135,7 +135,14 @@ custom_endpoints:   # how to adapt the check list to a user's own services
     - small static resources only; never pages that require login or large downloads
     - two or three endpoints per service (web, API, CDN) make verdicts more reliable
 
-builtin_groups: [openai, anthropic, google, gdrive, youtube, telegram, github, docker, npm, python, huggingface, microsoft, cloudflare, autodesk, ru-direct, cn-direct, ir-direct]
+builtin_groups:   # by category; groups added in 6.1 are opt-in (not selected by default)
+  ai: [openai, anthropic, gemini, copilot, perplexity, cursor, xai]
+  dev: [github, docker, npm, python, huggingface]
+  social: [telegram, discord, whatsapp, meta, x, linkedin]
+  work: [google, gdrive, microsoft, autodesk, notion, figma, zoom]
+  media: [youtube, spotify, netflix]
+  direct: [ru-direct, cn-direct, ir-direct]
+  infra: [cloudflare]
 
 verdicts:   # verdict.code in the UI "Диагноз" and in the JSON report; heuristics with a confidence level
   ok: "all endpoints of the group reachable"
@@ -149,6 +156,7 @@ verdicts:   # verdict.code in the UI "Диагноз" and in the JSON report; he
   dpi_reset: "connection reset during the TLS handshake (after SNI) -> active blocking on the path; VPN/obfuscation needed"
   drop_timeout: "packets dropped / connect timeout -> IP blocking or broken route"
   refused: "TCP refused"
+  unreachable: "no address of the host connected (e.g. 'network unreachable' for IPv6 when IPv4 did not answer) -> compare with the other route"
   dns_fail: "name does not resolve"
   dns_spoof: "DNS returns bogus/private addresses -> resolve through the VPN or DoH"
   tls_intercept: "certificate not trusted -> TLS interception (corporate proxy, antivirus) or wrong clock"

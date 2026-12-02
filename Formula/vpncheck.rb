@@ -5,22 +5,22 @@
 class Vpncheck < Formula
   desc "Checks which services work through your VPN, explains why something does not open, measures speed"
   homepage "https://github.com/andreybuteo/VPNCheck"
-  version "6.0"
+  version "6.1"
   license "MIT"
 
   on_macos do
-    url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.0/VPNCheck-macos.tar.gz"
-    sha256 "0c57681061493f5ee8e8164a441fe1efdd57cdfadbf1e1914cad3daa4dc9dbcc"
+    url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.1/VPNCheck-macos.tar.gz"
+    sha256 "02c4f9b1e71c6e4a1078d3d798ab9db635b8341ace1d951eb396c0b9e9208342"
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.0/VPNCheck-linux-amd64.tar.gz"
-      sha256 "9d098c2e781d7119a4ccf7e92ed3914daa94483e5e8c84b8ffcf21f7267c1e3d"
+      url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.1/VPNCheck-linux-amd64.tar.gz"
+      sha256 "da4705b1448a9517801b2cd6f43ddede4d51cbf12765af041b2f40b370a6b9f4"
     end
     on_arm do
-      url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.0/VPNCheck-linux-arm64.tar.gz"
-      sha256 "a616ecd4e4450f60619d44d8721b1d2a07149d5eb3f77b1c09881e367bd7ef96"
+      url "https://github.com/andreybuteo/VPNCheck/releases/download/v6.1/VPNCheck-linux-arm64.tar.gz"
+      sha256 "46e691a323c98b8a32387bf8ca9d0478a86e08725bf5833e2d6458d45636728c"
     end
   end
 

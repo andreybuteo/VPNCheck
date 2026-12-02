@@ -662,7 +662,7 @@ func Diagnostic(run *model.Run, env json.RawMessage, o Options) ([]byte, error) 
 			"tlsReadyMs":    i18n.T("время от старта пробы до успешной проверки сертификата; основная метрика для сравнения"),
 			"familyProven":  i18n.T("false за прокси: семейство IP конечного сервера не наблюдалось"),
 			"outcome.level": i18n.T("ok | warn (сервер ответил, но не как ожидалось, или медленно) | error (транспортная ошибка) | neutral (не проверено/отменено)"),
-			"verdict.code":  "geo_block | ip_reputation | dns_spoof | proxy_down | tls_intercept | direct_blocked_proxy_ok | route_dependent | dns_fail | dpi_reset | drop_timeout | refused | rate_limited | service_error | http_denied | profile_mismatch | slow | ok | not_probed | split_ok | split_all_vpn | split_all_direct | split_same_exit | split_foreign_in_home | split_domestic_foreign | split_domestic_vpn | split_unknown",
+			"verdict.code":  "geo_block | ip_reputation | dns_spoof | proxy_down | tls_intercept | direct_blocked_proxy_ok | route_dependent | dns_fail | dpi_reset | drop_timeout | refused | unreachable | rate_limited | service_error | http_denied | profile_mismatch | slow | ok | not_probed | split_ok | split_all_vpn | split_all_direct | split_same_exit | split_foreign_in_home | split_domestic_foreign | split_domestic_vpn | split_unknown",
 			"limits":        i18n.T("не более 4 проб одновременно, одна на хост, часового лимита нет, пауза между запусками (настраивается, по умолчанию 60 с), тайм-аут пробы 10 с"),
 		},
 		Environment: r.Environment,

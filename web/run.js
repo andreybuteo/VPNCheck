@@ -62,7 +62,9 @@ function cardsData() {
   const prog = S.view && S.view.progress;
   const cards = [];
   if (!run) {
-    for (const g of groupEndpoints(registry().filter(e => e.enabled)).values()) {
+    // before the first check: the groups chosen in "What to check" only
+    const chosen = new Set(selectedIDs());
+    for (const g of groupEndpoints(registry().filter(e => e.enabled && chosen.has(e.id))).values()) {
       cards.push({ id: g.id, name: g.name, level: "neutral", label: t("Не проверялось"), endpoints: g.endpoints, results: new Map(), median: null, checked: 0, active: [] });
     }
     return cards;
@@ -107,7 +109,7 @@ export function renderSummary() {
   const box = $("summary");
   const run = S.view && S.view.run;
   if (!run) {
-    const enabled = registry().filter(e => e.enabled).length;
+    const enabled = selectedIDs().length;
     box.replaceChildren(
       tile(t("Узлов проверено"), fraction(0, enabled), t("нажмите «Начать проверку»")),
       tile(t("TLS подтверждён"), "—", t("рукопожатие и сертификат")),

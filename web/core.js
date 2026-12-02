@@ -83,6 +83,9 @@ export function normalizeView(v) {
 }
 // Groups of the "home country direct" checks (split routing).
 export const SPLIT_GROUPS = ["ru-direct", "cn-direct", "ir-direct"];
+// Groups added in 6.1 are off by default (one click on their kind in "What to
+// check" turns them on), so the first screen stays short.
+const OPT_IN_GROUPS = ["gemini", "copilot", "perplexity", "cursor", "xai", "discord", "whatsapp", "meta", "x", "linkedin", "notion", "figma", "zoom", "spotify", "netflix"];
 // The user's home-country group: by the Windows region first (ru-RU, zh-CN, fa-IR), then by language.
 function homeGroup(s) {
   const app = (S.state && S.state.app) || {};
@@ -108,7 +111,7 @@ export async function refreshState() {
   if (!s.selectedEndpoints || s.selectedEndpoints.length === 0) {
     // "Home country direct" checks: only the user's own country is selected by default.
     const home = homeGroup(s);
-    s.selectedEndpoints = registry().filter(e => e.enabled && (!SPLIT_GROUPS.includes(e.groupId) || e.groupId === home)).map(e => e.id);
+    s.selectedEndpoints = registry().filter(e => e.enabled && !OPT_IN_GROUPS.includes(e.groupId) && (!SPLIT_GROUPS.includes(e.groupId) || e.groupId === home)).map(e => e.id);
   }
   if (!S.viewingHistory) S.view = S.state.current.run ? S.state.current : S.view;
 }

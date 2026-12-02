@@ -27,8 +27,10 @@ func newReg(t *testing.T) (*Registry, *store.Store) {
 
 func TestDefaultsAreValidAndDocumented(t *testing.T) {
 	eps := Defaults()
-	if len(eps) < 25 || len(eps) > 35 {
-		t.Fatalf("spec asks for ~25–35 endpoints, got %d", len(eps))
+	// The first spec asked for ~25–35 endpoints; since 6.1 groups are chosen by
+	// category, so the built-in list may be longer, but stays bounded.
+	if len(eps) < 25 || len(eps) > 80 {
+		t.Fatalf("want 25–80 built-in endpoints, got %d", len(eps))
 	}
 	seen := map[string]bool{}
 	enabled := 0
@@ -278,4 +280,26 @@ func TestSettingsSurviveFailedRegistryWrite(t *testing.T) {
 		t.Fatal("failed write changed registry")
 	}
 
+}
+
+// A saved registry from an older version loses built-in points that were
+// removed, keeps custom ones, and gets the new built-in points.
+func TestRetiredBuiltinsDropped(t *testing.T) {
+	old := []model.Endpoint{
+		{ID: "autodesk-fusionapi", GroupID: "autodesk", Group: "Autodesk Fusion", Host: "fusionapi.autodesk.com", Kind: model.KindTLS, Enabled: true},
+		{ID: "my-host", GroupID: "own", Group: "Мои", Host: "example.org", Kind: model.KindTLS, Enabled: true, Custom: true},
+	}
+	got := mergeNewDefaults(old)
+	ids := map[string]bool{}
+	for _, e := range got {
+		ids[e.ID] = true
+	}
+	if ids["autodesk-fusionapi"] || !ids["my-host"] || !ids["autodesk-appstreaming"] || !ids["gemini-api"] {
+		t.Fatalf("ids: %v", ids)
+	}
+	for _, e := range Defaults() {
+		if CategoryOf(e.GroupID) == "own" {
+			t.Errorf("built-in group %s has no category", e.GroupID)
+		}
+	}
 }

@@ -22,7 +22,8 @@
 | autodesk-accounts | accounts.autodesk.com | tls | — | [Ports and Domains required by Autodesk Fusion](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FFusion-360-cannot-access-the-services-through-proxy.html) | |
 | autodesk-signin | signin.autodesk.com | tls | — | та же статья | |
 | autodesk-idp | idp.auth.autodesk.com | tls | — | та же статья | |
-| autodesk-fusionapi | fusionapi.autodesk.com | tls | — | та же статья | |
+| autodesk-appstreaming | dl.appstreaming.autodesk.com | tls | — | та же статья (*.appstreaming.autodesk.com) | С 6.1, вместо fusionapi.autodesk.com: у него нет адреса в DNS |
+| autodesk-hub | myhub.autodesk360.com | tls | — | та же статья (*.autodesk360.com) | С 6.1 |
 | autodesk-aps | developer.api.autodesk.com | tls | — | [URLs for Autodesk Subscription Licensing](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FWhat-URLs-protocols-should-be-accessible-for-Desktop-Subscription-to-work-html.html) | В статье о Fusion покрыт только `*.api.autodesk.com` |
 | google-www | www.google.com | tls | — | [Workspace host name allowlist](https://knowledge.workspace.google.com/admin/getting-started/set-up-a-google-workspace-host-name-allowlist) | `/generate_204` официально не документирован — не используется |
 | google-accounts | accounts.google.com | https | `/.well-known/openid-configuration` → 200 | [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | |
@@ -47,7 +48,33 @@
 | cloudflare-www | www.cloudflare.com | https | `/cdn-cgi/trace` → 200 | [cdn-cgi endpoint](https://developers.cloudflare.com/fundamentals/reference/cdn-cgi-endpoint/) | Ответ содержит IP клиента; тело не сохраняется |
 | ru-direct-yandex | yandex.ru | tls | — | [Яндекс Интернетометр](https://yandex.ru/internet) | Группа «Россия напрямую», см. ниже |
 
-Итого 31 точка, 29 включены по умолчанию, 2 выключены с указанием причины.
+Итого (6.1) 54 точки в 32 группах; 2 точки выключены с указанием причины, группы 6.1 по умолчанию не выбраны.
+
+## Группы 6.1 (по умолчанию выключены, выбираются по типам)
+
+| id | host | Проба | Ожидание | Источник |
+|---|---|---|---|---|
+| gemini-web | gemini.google.com | tls | — | [Gemini Help](https://support.google.com/gemini/) |
+| gemini-api | generativelanguage.googleapis.com | https | `/v1beta/models` → 403 PERMISSION_DENIED | [Gemini API: models](https://ai.google.dev/api/models) |
+| copilot-api | api.githubcopilot.com | https | `/models` → 400/401; из недоступных стран 403 | [Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) |
+| perplexity-web | www.perplexity.ai | tls | — | [Perplexity docs](https://docs.perplexity.ai/) |
+| cursor-api | api2.cursor.sh | https | `/` → 200; из недоступных стран 403 «not supported in your region» | [Cursor network configuration](https://docs.cursor.com/en/enterprise/network-configuration) |
+| xai-api | api.x.ai | https | `/v1/models` → 401; из недоступных стран 403 «not available in your region» | [xAI API reference](https://docs.x.ai/docs/api-reference) |
+| discord-api | discord.com | https | `/api/v10/gateway` → 200 | [Discord Gateway](https://discord.com/developers/docs/events/gateway) |
+| discord-gateway | gateway.discord.gg | tls | — | там же |
+| whatsapp-web | web.whatsapp.com | tls | — | [WhatsApp FAQ](https://faq.whatsapp.com/) |
+| meta-instagram, meta-facebook | www.instagram.com, www.facebook.com | tls | — | сайты сервисов |
+| x-web, linkedin-web | x.com, www.linkedin.com | tls | — | сайты сервисов |
+| notion-web | www.notion.so | tls | — | сайт сервиса |
+| figma-web | www.figma.com | tls | — | [Figma network requirements](https://help.figma.com/hc/en-us/articles/360039827194) |
+| zoom-web | zoom.us | tls | — | [Zoom firewall rules](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060548) |
+| spotify-web | open.spotify.com | tls | — | [Spotify Web API](https://developer.spotify.com/documentation/web-api) |
+| spotify-api | api.spotify.com | https | `/v1/me` → 401 | там же |
+| netflix-web | www.netflix.com | tls | — | сайт сервиса |
+
+Ответы API без ключа проверены 2026-12-02 через VPN (Финляндия) и напрямую из России: через VPN —
+ожидаемые 400/401/403/200; напрямую xAI, Copilot и Cursor отвечают 403 с текстом о неподдерживаемом
+регионе, Gemini API не отвечает. Где нет отдельной страницы со списком доменов, источник — сам сайт.
 
 ## Внешний IP (опция, по умолчанию выключена)
 

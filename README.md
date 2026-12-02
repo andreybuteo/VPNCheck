@@ -19,9 +19,12 @@ your browser and talks only to `127.0.0.1`.
 
 ## What it does
 
-- **Reachability of reference endpoints** of OpenAI/ChatGPT, Anthropic/Claude, Google, YouTube,
-  Telegram, GitHub, Docker, npm, PyPI, Hugging Face, Microsoft, Cloudflare, Autodesk Fusion and your
-  own HTTPS hosts. Each probe is one TLS handshake with certificate verification, or one small GET;
+- **Reachability of reference endpoints**, chosen by kind in "What to check": AI (OpenAI/ChatGPT,
+  Anthropic/Claude, Google Gemini, GitHub Copilot, Perplexity, Cursor, xAI Grok), development (GitHub,
+  Docker, npm, PyPI, Hugging Face), messengers and social networks (Telegram, Discord, WhatsApp,
+  Instagram/Facebook, X, LinkedIn), work (Google, Google Drive, Microsoft, Autodesk Fusion, Notion,
+  Figma, Zoom), video and music (YouTube, Spotify, Netflix), "local sites direct" and your own HTTPS
+  hosts. A click on a kind selects the whole row. Each probe is one TLS handshake with certificate verification, or one small GET;
   DNS, TCP, proxy, TLS and time to first byte are measured on that same connection.
 - **Verdicts with a reason and advice** for every group, for example "the service refuses your exit
   country (`403 unsupported_country`)", "TLS reset after SNI: active blocking", "certificate not

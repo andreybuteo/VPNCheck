@@ -263,7 +263,7 @@ func analyzeGroup(gid, name string, eps []model.Endpoint, lat map[string]map[str
 		}
 	}
 	// 7. Transport failures by kind on the primary route.
-	resets, timeouts, dnsFail, refused := 0, 0, 0, 0
+	resets, timeouts, dnsFail, refused, other := 0, 0, 0, 0, 0
 	var ex []string
 	okCount := 0
 	for _, o := range list {
@@ -287,9 +287,13 @@ func analyzeGroup(gid, name string, eps []model.Endpoint, lat map[string]map[str
 			timeouts++
 		case r.Transport.ErrorKind == model.ErrRefused:
 			refused++
+		default:
+			// any other transport failure ("network unreachable", TLS errors
+			// without a special verdict): never let the group look "ok"
+			other++
 		}
 	}
-	failed := resets + timeouts + dnsFail + refused
+	failed := resets + timeouts + dnsFail + refused + other
 	switch {
 	case failed > 0 && dnsFail == failed:
 		v.Code, v.Level, v.Confidence = "dns_fail", model.LevelError, "medium"
@@ -314,6 +318,11 @@ func analyzeGroup(gid, name string, eps []model.Endpoint, lat map[string]map[str
 		v.Title = i18n.T("Подключение отклонено")
 		v.Explanation = i18n.T("Удалённая сторона активно отказала в TCP-соединении (RST на SYN). Обычно это подменённый адрес или заглушка.")
 		v.Advice = i18n.T("Проверьте DNS-ответы и маршрут.")
+	case failed > 0 && other > 0:
+		v.Code, v.Level, v.Confidence = "unreachable", model.LevelError, "medium"
+		v.Title = i18n.T("Узел недоступен по сети")
+		v.Explanation = i18n.T("Подключение не установилось ни по одному адресу узла. Ошибка «сеть недоступна» с адресом IPv6 обычно значит, что адреса IPv4 не ответили, а IPv6 на этом компьютере нет.")
+		v.Advice = i18n.T("Сравните с другим маршрутом (диагностика по двум маршрутам): через VPN узел может быть доступен.")
 	}
 	if v.Code != "" {
 		v.Evidence = ex
