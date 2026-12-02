@@ -19,9 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14 is Apple Silicon (arm64), macos-15-intel is Intel (amd64):
-        # the macos-13 image, the previous Intel one, was retired in December 2025.
-        os: [windows-latest, ubuntu-latest, macos-14, macos-15-intel]
+        # macos-15 is Apple Silicon (arm64), macos-15-intel is Intel (amd64);
+        # the macos-13 and macos-14 images are no longer offered.
+        os: [windows-latest, ubuntu-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -101,6 +101,6 @@ jobs:
           GOOS=darwin GOARCH=arm64 go build -o vc-arm64 ./cmd/vpncheck
           go run ./tools/lipo -out vc-universal vc-amd64 vc-arm64
           lipo -info vc-universal
-          lipo -verify_arch vc-universal x86_64 arm64
+          lipo vc-universal -verify_arch x86_64 arm64
           codesign -v --arch arm64 vc-universal
           ./vc-universal --version
