@@ -30,7 +30,7 @@
 <div id="banners" class="banners" data-i18n-skip></div>
 
 <header class="topbar">
-  <div class="brand"><img class="logo" src="favicon.svg" alt="" width="22" height="22"><span class="brand-name">VPN Check</span> <span class="ver" id="appVersion" title="Версия программы"></span></div>
+  <div class="brand"><img class="logo" src="favicon.svg" alt="" width="22" height="22"><span class="brand-name">VPN Check</span> <span class="ver" id="appVersion" title="Версия программы"></span> <a class="ver-new" id="updateBadge" hidden target="_blank" rel="noopener noreferrer" data-i18n-skip></a></div>
   <label class="field profile">
     <span class="label">Профиль</span>
     <input id="profileName" type="text" maxlength="80" placeholder="VPN — Германия" autocomplete="off">
@@ -123,6 +123,10 @@
   </div>
   <div class="drawer-body">
     <details open>
+      <summary>Установка</summary>
+      <div id="installBox" class="stack" data-i18n-skip></div>
+    </details>
+    <details open>
       <summary>Маршрут</summary>
       <div class="stack">
         <label class="radio"><input type="radio" name="routeMode" value="system"> <span>Системный маршрут / TUN — как настроена система сейчас, без прокси уровня приложения. Это не режим «обойти VPN».</span></label>
@@ -149,6 +153,8 @@
         <span id="runCooldownHint" class="hint">От 10 до 1800 с, по умолчанию 60. Считается от начала предыдущего запуска и сразу применяется к текущему ожиданию. Часового лимита проб нет.</span>
         <label class="check"><input id="ipLogOn" type="checkbox"> <span>Журнал IP выхода — запоминать адрес при каждой проверке и замере</span></label>
         <span class="hint">Один короткий запрос к Cloudflare (cdn-cgi/trace) через выбранный маршрут в начале и в конце проверки и перед замером. Адреса видны в полосе «IP выхода»; в экспорте они по-прежнему скрыты, пока вы не включите подробные данные.</span>
+        <label class="check"><input id="updateCheckOn" type="checkbox"> <span>Сообщать о новой версии</span></label>
+        <span class="hint">Раз в сутки, после вашей проверки, программа спрашивает у GitHub номер последней версии (один короткий запрос через выбранный маршрут). При открытии программы запросов нет, ничего не скачивается и не устанавливается.</span>
         <label class="check"><input id="showExternalIp" type="checkbox"> <span>Показывать внешний IP</span></label>
         <span id="externalIpHint" class="hint" data-i18n-skip></span>
       </div>

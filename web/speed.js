@@ -34,7 +34,8 @@ const viewedSpeed = () => (S.speedView && !speedActive() && speedHistory().find(
 export function speedNote() {
   const r = viewedSpeed();
   if (!r) return [];
-  return [el("span", {}, t("Замер скорости от %s", fmtTime(r.startedAt)) + " · ", el("button", { type: "button", class: "btn-link", onclick: backToLatestSpeed }, t("к текущему")))];
+  return [el("span", { class: "st pick" }, (r.exitIp ? t("Показан замер скорости от %s, IP %s", fmtTime(r.startedAt), r.exitIp) : t("Замер скорости от %s", fmtTime(r.startedAt))) + " · ",
+    el("button", { type: "button", class: "btn-link", onclick: () => { S.ipPick = null; backToLatestSpeed(); } }, t("вернуться к последнему")))];
 }
 
 // ---------- speed tiles ----------
@@ -254,7 +255,7 @@ function heatPalette() {
 // green -> amber (around 200) -> orange (500 and more)
 function heatColor(pal, h) { return h < 0.5 ? mix(pal.green, pal.amber, h * 2) : mix(pal.amber, pal.orange, (h - 0.5) * 2); }
 // speedTier names the class of a finished figure: fast 100+, hot 200+, blazing 500+.
-function speedTier(v) { return v >= 500 ? "tier-blazing" : v >= 200 ? "tier-hot" : v >= 100 ? "tier-fast" : ""; }
+export function speedTier(v) { return v >= 500 ? "tier-blazing" : v >= 200 ? "tier-hot" : v >= 100 ? "tier-fast" : ""; }
 // strokeHeat draws a line whose every segment is coloured by its own speed.
 function strokeHeat(ctx, pts, vals, pal, alphaAt, width) {
   ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.lineCap = "round";

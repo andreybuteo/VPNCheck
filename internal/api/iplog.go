@@ -21,10 +21,16 @@ type ipEntry struct {
 	Country string            `json:"country,omitempty"`
 	Profile string            `json:"profile,omitempty"`
 	Route   model.RouteConfig `json:"route"`
+	// The result of that check or speed test, shown in the cell for comparison.
+	Counts *model.Counts      `json:"counts,omitempty"`
+	Splits []model.SplitBrief `json:"splits,omitempty"`
+	Down   *float64           `json:"downMbps,omitempty"`
+	Up     *float64           `json:"upMbps,omitempty"`
+	Status string             `json:"status,omitempty"`
 }
 
-// exitCache remembers the exit IP of runs saved before 3.0 (their index
-// entries do not carry it), so each old run file is read once.
+// exitCache remembers summaries of runs whose index entries lack the exit IP
+// (before 3.0) or the split verdicts (before 6.0), so each run file is read once.
 var exitCache sync.Map // run id -> model.RunSummary exit fields
 
 func (a *API) ipLogOn() bool {
@@ -43,7 +49,9 @@ func (a *API) ipLog() map[string]any {
 			break
 		}
 		checked++
-		if !s.ExitKnown {
+		// Index entries written before 3.0 lack the exit IP, before 6.0 the split
+		// verdicts: read such a run file once and remember its summary.
+		if !s.ExitKnown || s.Splits == nil {
 			if c, ok := exitCache.Load(s.ID); ok {
 				s = c.(model.RunSummary)
 			} else if run, err := a.d.Store.LoadRun(s.ID); err == nil {
@@ -54,7 +62,9 @@ func (a *API) ipLog() map[string]any {
 		if s.ExitIP == "" {
 			continue
 		}
-		list = append(list, ipEntry{At: s.StartedAt, Kind: "run", ID: s.ID, IP: s.ExitIP, From: s.ExitFrom, Country: s.ExitCountry, Profile: s.ProfileName, Route: s.Route})
+		counts := s.Counts
+		list = append(list, ipEntry{At: s.StartedAt, Kind: "run", ID: s.ID, IP: s.ExitIP, From: s.ExitFrom, Country: s.ExitCountry, Profile: s.ProfileName, Route: s.Route,
+			Counts: &counts, Splits: s.Splits, Status: string(s.Status)})
 	}
 	if a.d.Speed != nil {
 		n := 0
@@ -66,7 +76,8 @@ func (a *API) ipLog() map[string]any {
 				continue
 			}
 			n++
-			list = append(list, ipEntry{At: r.StartedAt, Kind: "speed", ID: r.ID, IP: r.ExitIP, Country: r.ExitCountry, Profile: r.ProfileName, Route: r.Route})
+			list = append(list, ipEntry{At: r.StartedAt, Kind: "speed", ID: r.ID, IP: r.ExitIP, Country: r.ExitCountry, Profile: r.ProfileName, Route: r.Route,
+				Down: r.DownMbps, Up: r.UpMbps, Status: r.Status})
 		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].At.After(list[j].At) })

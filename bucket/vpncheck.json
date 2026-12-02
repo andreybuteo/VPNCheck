@@ -1,0 +1,27 @@
+{
+    "architecture": {
+        "64bit": {
+            "hash": "1fac4e5869cae25186b1ec51796c3e7217f8003f66b3a8d4c84e87ccf4b612a5",
+            "url": "https://github.com/andreybuteo/VPNCheck/releases/download/v6.0/VPNCheck-windows-amd64.zip"
+        }
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/andreybuteo/VPNCheck/releases/download/v$version/VPNCheck-windows-amd64.zip"
+            }
+        }
+    },
+    "bin": "VPNCheck.exe",
+    "checkver": "github",
+    "description": "Checks which services work through your VPN, explains why something does not open, measures speed",
+    "homepage": "https://github.com/andreybuteo/VPNCheck",
+    "license": "MIT",
+    "shortcuts": [
+        [
+            "VPNCheck.exe",
+            "VPN Check"
+        ]
+    ],
+    "version": "6.0"
+}

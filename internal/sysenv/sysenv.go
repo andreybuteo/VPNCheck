@@ -196,6 +196,36 @@ var knownClients = map[string]knownClient{
 	"spoofdpi":            {"SpoofDPI", "dpi-bypass"},
 	"nfqws":               {"zapret (nfqws)", "dpi-bypass"},
 	"tpws":                {"zapret (tpws)", "dpi-bypass"},
+
+	// macOS process names: the basename of `ps -o comm=`, usually the app
+	// bundle's executable, which may contain spaces. mihomo, sing-box,
+	// Hiddify, NekoBox, AmneziaVPN, openvpn, Windscribe, Clash Verge
+	// (clash-verge) and the daemons share their Linux names above.
+	"v2rayu":              {"V2rayU", "proxy-client"},
+	"v2box":               {"V2Box", "proxy-client"},
+	"clashx":              {"ClashX", "proxy-client"},
+	"clashx pro":          {"ClashX Pro", "proxy-client"},
+	"clashx meta":         {"ClashX Meta", "proxy-client"},
+	"clash verge":         {"Clash Verge", "proxy-client"},
+	"clash-verge-service": {"Clash Verge service", "proxy-client"},
+	"sfm":                 {"sing-box (SFM)", "proxy-client"},
+	"foxray":              {"FoXray", "proxy-client"},
+	"streisand":           {"Streisand", "proxy-client"},
+	"shadowrocket":        {"Shadowrocket", "proxy-client"},
+	"shadowsocksx-ng":     {"ShadowsocksX-NG", "proxy-client"},
+	"outline":             {"Outline", "vpn-client"},
+	"wireguard":           {"WireGuard", "vpn-client"},
+	"tunnelblick":         {"Tunnelblick", "vpn-client"},
+	"tunnelblickd":        {"Tunnelblick daemon", "vpn-client"},
+	"viscosity":           {"Viscosity", "vpn-client"},
+	"openvpn connect":     {"OpenVPN Connect", "vpn-client"},
+	"psiphon":             {"Psiphon", "vpn-client"},
+	"nordvpn":             {"NordVPN", "vpn-client"},
+	"protonvpn":           {"Proton VPN", "vpn-client"},
+	"proton vpn":          {"Proton VPN", "vpn-client"},
+	"mullvad vpn":         {"Mullvad", "vpn-client"},
+	"expressvpn":          {"ExpressVPN", "vpn-client"},
+	"surfshark":           {"Surfshark", "vpn-client"},
 }
 
 // tunMarkers are substrings of adapter descriptions that indicate a tunnel.

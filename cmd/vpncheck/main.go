@@ -28,6 +28,7 @@ import (
 	"vpncheck/internal/server"
 	"vpncheck/internal/speed"
 	"vpncheck/internal/store"
+	"vpncheck/internal/update"
 	"vpncheck/web"
 )
 
@@ -158,6 +159,7 @@ func run(port int, noBrowser bool, dataDirOverride string, demoMode bool) error 
 		Settings:     settings,
 		SettingsInfo: settingsInfo,
 		Logger:       logger,
+		Update:       update.New(st, srv.Hub().Publish),
 	})
 	if err := srv.Listen(); err != nil {
 		return i18n.Errorf("не удалось открыть порт на 127.0.0.1: %w", err)

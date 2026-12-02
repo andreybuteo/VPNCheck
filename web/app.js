@@ -1,13 +1,13 @@
 // Entry point: start-up, language, live events, rendering and the wiring of
 // controls that are not owned by a single module.
 import { t, lang, effectiveLang, cachedLang, loadCatalog, translateDOM } from "./i18n.js";
-import { $, S, settings, apiJSON, normalizeView, refreshState, saveSettings, banner, removeBanner, isRunning, speedActive, toast } from "./core.js";
+import { $, el, S, settings, apiJSON, normalizeView, refreshState, saveSettings, banner, removeBanner, isRunning, speedActive, toast } from "./core.js";
 import { renderHeader, renderControls, renderEnv, renderLangSelect, applyTheme, updateStartButton } from "./header.js";
 import { renderSummary, renderStatus, renderCards, renderDetails, renderVerdicts, startRun, stopRun, saveReport } from "./run.js";
 import { renderSpeed, renderSpeedHistory, startSpeed } from "./speed.js";
 import { renderIPStrip } from "./ipstrip.js";
 import { renderHistory, compareRuns } from "./history.js";
-import { renderDrawer, openDrawer, closeDrawer, quitApp, wireDrawer } from "./drawer.js";
+import { renderDrawer, openDrawer, closeDrawer, quitApp, wireDrawer, installNow, shortcutPlaces } from "./drawer.js";
 
 export function renderAll() {
   renderHeader(); renderEnv(); renderControls(); renderSummary(); renderSpeed(); renderIPStrip(); renderSpeedHistory();
@@ -65,6 +65,7 @@ async function init() {
     applyTheme();
     renderAll();
     openSSE();
+    offerInstall();
     // Results age while the page is open: once a minute refresh the ages and the
     // faded look of results older than 30 minutes (nothing moves, no requests).
     setInterval(() => {
@@ -103,6 +104,17 @@ function attention() {
   }, 700);
 }
 
+// offerInstall suggests once to install a program started from a download
+// folder; "not now" hides the suggestion for good (it stays in the settings).
+function offerInstall() {
+  const inst = S.state.install;
+  if (!inst || !inst.supported || inst.installed || S.state.app.demo || settings().installHintOff) return;
+  banner("info", t("Программа запущена из папки, куда её скачали. Установите её: она скопируется в постоянную папку, а ярлык «VPN Check» появится %s.", shortcutPlaces(inst)), "install", [
+    el("button", { type: "button", class: "btn btn-primary btn-small", onclick: installNow }, t("Установить")),
+    el("button", { type: "button", class: "btn-link", onclick: () => { settings().installHintOff = true; saveSettings(true); removeBanner("install"); } }, t("Не сейчас")),
+  ]);
+}
+
 function openSSE() {
   const es = new EventSource("/api/events");
   S.sse = es;
@@ -134,6 +146,7 @@ function openSSE() {
   // The shortcut was clicked again while this tab is open: no new tab is opened,
   // this one asks for attention instead.
   es.addEventListener("focus", attention);
+  es.addEventListener("update", async () => { try { await refreshState(); renderHeader(); } catch {} });
   es.addEventListener("run.finished", async () => {
     try { await refreshState(); if (!S.viewingHistory) S.view = S.state.current; renderAll(); } catch {}
   });

@@ -1,13 +1,40 @@
 // Settings drawer: route, check options, speed server, the endpoint registry
 // with custom endpoints, help, and quitting the application.
 import { t } from "./i18n.js";
-import { $, el, S, settings, registry, apiJSON, saveSettings, refreshState, toast, banner, disableAll, download, proxyKindName, balloon } from "./core.js";
+import { $, el, S, settings, registry, apiJSON, saveSettings, refreshState, toast, banner, removeBanner, disableAll, download, proxyKindName, balloon } from "./core.js";
 import { renderHeader, renderControls, updateStartButton } from "./header.js";
 import { renderCards } from "./run.js";
 import { renderSpeed, renderSpeedSettings } from "./speed.js";
 import { renderAll } from "./app.js";
 
+// Where the shortcuts go, in words, for this system.
+export function shortcutPlaces(inst) {
+  return { windows: t("в меню «Пуск» и на рабочем столе"), linux: t("в меню приложений"), darwin: t("в папке «Программы» вашей учётной записи") }[inst && inst.platform] || "";
+}
+// installNow copies the program to its permanent folder and creates the shortcuts.
+export async function installNow() {
+  try {
+    await apiJSON("/api/install", { method: "POST" });
+    toast(t("Установлено. Ярлык «VPN Check» — %s; дальше запускайте программу по нему.", shortcutPlaces(S.state.install)));
+    removeBanner("install");
+    await refreshState(); renderAll();
+  } catch (e) { toast(e.message, true); }
+}
+function renderInstall() {
+  const inst = S.state.install;
+  const box = $("installBox");
+  if (!inst || !inst.supported) { box.replaceChildren(el("span", { class: "hint", text: t("На этой системе установка из программы недоступна: запускайте файл vpncheck сами.") })); return; }
+  if (inst.installed) {
+    box.replaceChildren(el("span", {}, t("Программа установлена: %s.", inst.dest)), el("span", { class: "hint", text: t("Ярлык «VPN Check» — %s. Чтобы удалить программу, удалите эту папку и ярлык; данные и история лежат отдельно.", shortcutPlaces(inst)) }));
+    return;
+  }
+  box.replaceChildren(
+    el("span", { class: "hint", text: t("Сейчас программа запущена из папки, куда её скачали. Установка копирует её в %s и создаёт ярлык «VPN Check» %s. Права администратора не нужны, настройки и история не меняются.", inst.dest, shortcutPlaces(inst)) }),
+    el("div", { class: "row" }, el("button", { type: "button", class: "btn btn-primary btn-small", onclick: installNow, disabled: !!S.state.app.demo }, t("Установить на этот компьютер"))));
+}
+
 export function renderDrawer() {
+  renderInstall();
   const s = settings();
   for (const r of document.querySelectorAll('input[name="routeMode"]')) r.checked = r.value === s.route.mode;
   $("proxyFields").hidden = s.route.mode !== "proxy";
@@ -21,6 +48,7 @@ export function renderDrawer() {
   if (document.activeElement !== $("runCooldown")) $("runCooldown").value = s.runCooldownSec || lim.cooldownSec;
   $("showExternalIp").checked = !!s.showExternalIp;
   $("ipLogOn").checked = !s.ipLogOff;
+  $("updateCheckOn").checked = !s.updateCheckOff;
   const p = S.state.externalIpProvider;
   $("externalIpHint").textContent = t("Для Anthropic сбор IP включён автоматически. Для остальных групп — по флажку. Запрос к %s (%s) в начале и конце через выбранный маршрут; провайдер видит адрес выхода. ASN не определяется. В экспорте IP скрыт по умолчанию.", p.name, p.url);
   $("versionNote").textContent = t("Версия программы: %s. Правило нумерации: большое изменение +1.0, остальные +0.1.", S.state.app.version);
@@ -143,6 +171,7 @@ export function wireDrawer() {
     await saveSettings(true);
     try { await refreshState(); renderAll(); updateStartButton(); } catch {}
   });
+  $("updateCheckOn").addEventListener("change", async (e) => { settings().updateCheckOff = !e.target.checked; await saveSettings(true); });
   $("ipLogOn").addEventListener("change", async (e) => { settings().ipLogOff = !e.target.checked; await saveSettings(true); try { await refreshState(); renderAll(); } catch {} });
   $("showExternalIp").addEventListener("change", (e) => { settings().showExternalIp = e.target.checked; saveSettings(); });
   $("cKind").addEventListener("change", (e) => { $("cHttpsRow").hidden = e.target.value !== "https"; });

@@ -21,7 +21,7 @@ const DirName = "VPNCheck"
 // Version is overridden at build time via -ldflags "-X vpncheck/internal/app.Version=...".
 // Versioning rule: a major change adds 1.0, any other change adds 0.1
 // (see README, «Версионирование»). Keep winres/winres.json in sync.
-var Version = "5.2"
+var Version = "6.0"
 
 // Limits that the backend enforces regardless of UI state (spec §7).
 const (
@@ -97,6 +97,10 @@ func DataDir(override string) (string, error) {
 			if home, err := os.UserHomeDir(); base == "" && err == nil {
 				base = filepath.Join(home, ".local", "share")
 			}
+		}
+		if base == "" && runtime.GOOS == "darwin" {
+			// ~/Library/Application Support: unlike ~/Library/Caches it is not purged.
+			base, _ = os.UserConfigDir()
 		}
 		if base == "" {
 			var err error

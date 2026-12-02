@@ -106,6 +106,15 @@ type Runner struct {
 	th          classify.Thresholds
 	envMode     string
 	splitTunnel bool
+	afterRun    func(Prober)
+}
+
+// SetAfterRun registers a hook called in the background after a completed
+// run, with an engine on the same route (used for the daily update check).
+func (r *Runner) SetAfterRun(f func(Prober)) {
+	r.mu.Lock()
+	r.afterRun = f
+	r.mu.Unlock()
 }
 
 // New creates a runner.
@@ -454,6 +463,12 @@ func (r *Runner) execute(ctx context.Context, run *model.Run, eps []model.Endpoi
 	}
 	for _, p := range splits {
 		r.splitCheck(ctx, run, req, p)
+	}
+	r.mu.Lock()
+	after := r.afterRun
+	r.mu.Unlock()
+	if after != nil && ctx.Err() == nil {
+		go after(r.proberFor(req, nil))
 	}
 }
 

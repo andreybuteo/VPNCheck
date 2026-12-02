@@ -106,45 +106,17 @@ func linuxDescription(name, devtype string, arphrd int) string {
 }
 
 // defaultRoute asks the kernel which interface a packet to the internet would
-// leave through. Connecting a UDP socket sends nothing but runs the full route
-// lookup, including policy rules (wg-quick, sing-box and Clash TUN use their
-// own routing tables, which /proc/net/route does not show).
+// leave through (see kernelRouteSource); /proc/net/route does not show the
+// policy tables of wg-quick, sing-box and Clash TUN.
 func defaultRoute(ads []Adapter) Route {
-	rt := Route{}
-	var local net.IP
-	if c, err := net.Dial("udp4", "192.0.2.1:53"); err == nil {
-		// 192.0.2.0/24 is a documentation range: the lookup follows the default
-		// route, and the address is never contacted (UDP connect sends nothing).
-		// 198.18.0.0/15 is avoided on purpose: TUN clients use it for fake IPs.
-		local = c.LocalAddr().(*net.UDPAddr).IP
-		c.Close()
-	}
-	for _, a := range ads {
-		for _, ip := range a.IPv4 {
-			if local != nil && local.String() == ip {
-				rt.Known, rt.IfIndex, rt.IfName, rt.IfDesc, rt.ViaTunnel = true, a.Index, a.Name, a.Description, a.TunLike
-				if len(a.Gateway) > 0 {
-					rt.NextHop = a.Gateway[0]
-				}
-				return rt
-			}
-		}
-	}
-	// Fallback: the main table's default route with the lowest metric.
-	best := -1
-	var bestMetric uint32
-	for i, a := range ads {
-		if len(a.Gateway) > 0 && a.Up && (best < 0 || a.Metric < bestMetric) {
-			best, bestMetric = i, a.Metric
-		}
-	}
-	if best >= 0 {
-		a := ads[best]
-		rt.Known, rt.IfIndex, rt.IfName, rt.IfDesc, rt.ViaTunnel, rt.NextHop = true, a.Index, a.Name, a.Description, a.TunLike, a.Gateway[0]
+	if rt, ok := routeFromSource(ads, kernelRouteSource()); ok {
 		return rt
 	}
-	rt.Note = i18n.T("маршрут по умолчанию не найден")
-	return rt
+	// Fallback: the main table's default route with the lowest metric.
+	if rt, ok := routeByGateway(ads); ok {
+		return rt
+	}
+	return Route{Note: i18n.T("маршрут по умолчанию не найден")}
 }
 
 func tcpListeners() ([]Listener, error) {

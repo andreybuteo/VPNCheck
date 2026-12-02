@@ -11,6 +11,15 @@ import { renderDrawer } from "./drawer.js";
 // ---------- header ----------
 export function renderHeader() {
   $("appVersion").textContent = "v" + S.state.app.version;
+  // a newer published version: a small link next to the version, to the release page
+  const up = S.state.update;
+  const upd = $("updateBadge");
+  upd.hidden = !(up && up.newer);
+  if (up && up.newer) {
+    upd.textContent = t("доступна %s", up.latest);
+    upd.href = up.url;
+    upd.title = t("Вышла версия %s. Откроется страница загрузки на GitHub; программа сама ничего не скачивает.", up.latest);
+  }
   document.title = "VPN Check " + S.state.app.version;
   const s = settings();
   if (document.activeElement !== $("profileName")) $("profileName").value = s.profileName || "";

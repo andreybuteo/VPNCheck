@@ -28,7 +28,7 @@ product:
     - packet capture or anything that needs admin rights
 
 how_it_runs:
-  binary: "VPNCheck.exe (Windows) or vpncheck (Linux amd64/arm64, tar.gz)"   # single file, no install, no admin/root rights, standard library Go
+  binary: "VPNCheck.exe (Windows) or vpncheck (macOS universal, Linux amd64/arm64; tar.gz). Download links without version: https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-{windows-amd64.zip,macos.tar.gz,linux-amd64.tar.gz,linux-arm64.tar.gz}; Scoop and Homebrew: see README"   # single file, no install, no admin/root rights, standard library Go
   ui: browser page served by the exe on 127.0.0.1 (random free port), opened automatically
   single_instance: a second start opens a tab to the running instance (instance.json)
   quit: power button in the header ("Завершить приложение"); closing the tab does NOT stop it
@@ -53,6 +53,7 @@ how_it_runs:
     check_run: one TLS handshake or one small GET per endpoint; plus 2 tiny requests to Cloudflare cdn-cgi/trace for the exit IP (IP log, can be disabled)
     split_check: "only for the selected ru-direct / cn-direct / ir-direct groups: one GET each of yandex.ru/internet (~110 KB), api.bilibili.com/x/web-interface/zone, ifconfig.ir after the probes; the country comes from that answer (Yandex city -> built-in table), no third-party lookup"
     speed_test: Cloudflare speed endpoints or Hetzner test files; up to ~150 MB down / ~50 MB up
+    update_check: "after a completed check, at most once a day: GET api.github.com/repos/andreybuteo/VPNCheck/releases/latest through the same route; nothing is downloaded (setting updateCheckOff)"
 
 concepts:
   route:
@@ -98,6 +99,8 @@ settings:   # settings.json; changed in the UI (gear icon "Настройки"),
   runCooldownSec: { type: int, range: [10, 1800], default: 60 }
   showExternalIp: { type: bool, default: false, meaning: "show exit IP in the run details" }
   ipLogOff: { type: bool, default: false, meaning: "true = no exit-IP requests (disables the IP log)" }
+  updateCheckOff: { type: bool, default: false, meaning: "true = never ask GitHub about a newer version" }
+  installHintOff: { type: bool, default: false, meaning: "true = do not suggest installing the program (copy to a per-user folder + shortcuts)" }
   speedServer: { type: enum, values: [cloudflare, hetzner-fsn1, hetzner-hel1], default: cloudflare }
   speedAcknowledged: { type: bool, meaning: "user ticked 'don't ask again' in the speed confirmation" }
   language: { type: enum, values: ["", ru, en, de, zh, fa, ar], default: "", meaning: "'' = Auto: system regional format (Windows) or LANG (Linux), then browser, then ru" }

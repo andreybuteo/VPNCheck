@@ -106,6 +106,10 @@ type Settings struct {
 	SpeedAcknowledged bool   `json:"speedAcknowledged"`
 	// IPLogOff turns off the exit-IP log: no IP request at each run and speed test.
 	IPLogOff bool `json:"ipLogOff"`
+	// UpdateCheckOff turns off the daily question to GitHub about a newer version.
+	UpdateCheckOff bool `json:"updateCheckOff"`
+	// InstallHintOff hides the suggestion to install the program ("not now").
+	InstallHintOff bool `json:"installHintOff"`
 	// Language is the interface language code; "" = follow the browser/Windows.
 	Language string `json:"language"`
 	// SelectedEndpoints lists endpoint IDs chosen for the next run; empty = defaults (the user's own "home country direct" group only).
@@ -378,6 +382,15 @@ type RunSummary struct {
 	ExitCountry string `json:"exitCountry,omitempty"`
 	ExitFrom    string `json:"exitFrom,omitempty"` // the IP at the start, when it changed during the run
 	ExitKnown   bool   `json:"exitKnown,omitempty"`
+	// Splits are the split-routing verdicts in short, for the exit-IP strip.
+	Splits []SplitBrief `json:"splits,omitempty"`
+}
+
+// SplitBrief is a split-routing result in short: group, home country, code.
+type SplitBrief struct {
+	Group string `json:"group"`
+	Home  string `json:"home"`
+	Code  string `json:"code"`
 }
 
 // SplitFor returns the split-routing check of a group, also from 4.3 runs.
@@ -407,7 +420,21 @@ func (r *Run) Summary() RunSummary {
 		MedianTLSReady: r.MedianTLSReady,
 		AppVersion:     r.AppVersion,
 		ExitKnown:      true,
+		Splits:         r.splitBriefs(),
 	}.withExit(r.ExternalIP)
+}
+
+func (r *Run) splitBriefs() []SplitBrief {
+	var out []SplitBrief
+	for _, s := range r.Splits {
+		if s != nil {
+			out = append(out, SplitBrief{Group: s.Group, Home: s.Home, Code: s.Code})
+		}
+	}
+	if len(out) == 0 && r.Split != nil { // runs of version 4.3
+		out = append(out, SplitBrief{Group: "ru-direct", Home: "RU", Code: r.Split.Code})
+	}
+	return out
 }
 
 func (s RunSummary) withExit(x *ExternalIP) RunSummary {

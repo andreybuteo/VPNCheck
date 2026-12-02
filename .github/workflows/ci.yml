@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-14 is Apple Silicon (arm64), macos-15-intel is Intel (amd64):
+        # the macos-13 image, the previous Intel one, was retired in December 2025.
+        os: [windows-latest, ubuntu-latest, macos-14, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        # Git Bash on Windows: one script for every system.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      - name: Translation keys up to date
+        run: go run ./tools/i18nkeys -check
+
+      - name: Web interface tests
+        run: node tools/webtest/ui.test.mjs
+
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          bin=vpncheck
+          if [ "$RUNNER_OS" = "Windows" ]; then bin=vpncheck.exe; fi
+          go build -o "$bin" ./cmd/vpncheck
+          echo "VPNCHECK_BIN=$bin" >> "$GITHUB_ENV"
+
+      - name: Smoke test (demo mode)
+        run: |
+          data="$RUNNER_TEMP/vpncheck-demo-data"
+          out="$RUNNER_TEMP/vpncheck-smoke.log"
+          "./$VPNCHECK_BIN" --demo --no-browser --port 18899 --data-dir "$data" >"$out" 2>&1 &
+          pid=$!
+          body=""
+          for _ in $(seq 1 30); do # up to 15 s
+            if body=$(curl -fsS --max-time 2 http://127.0.0.1:18899/api/instance 2>/dev/null); then
+              break
+            fi
+            body=""
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "vpncheck exited before answering"
+              break
+            fi
+            sleep 0.5
+          done
+          kill "$pid" 2>/dev/null || true
+          if [ "$RUNNER_OS" = "Windows" ]; then taskkill //F //IM "$VPNCHECK_BIN" >/dev/null 2>&1 || true; fi
+          wait "$pid" 2>/dev/null || true
+          echo "GET /api/instance -> $body"
+          case "$body" in
+            *'"version"'*) echo "smoke test passed" ;;
+            *)
+              echo "::error::/api/instance did not return the version"
+              echo "--- output ---"; cat "$out" || true
+              echo "--- logs ---"; cat "$data"/*.log 2>/dev/null || true
+              exit 1
+              ;;
+          esac
+
+      - name: Universal macOS program (both processors)
+        if: runner.os == 'macOS'
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          GOOS=darwin GOARCH=amd64 go build -o vc-amd64 ./cmd/vpncheck
+          GOOS=darwin GOARCH=arm64 go build -o vc-arm64 ./cmd/vpncheck
+          go run ./tools/lipo -out vc-universal vc-amd64 vc-arm64
+          lipo -info vc-universal
+          lipo -verify_arch vc-universal x86_64 arm64
+          codesign -v --arch arm64 vc-universal
+          ./vc-universal --version

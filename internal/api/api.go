@@ -5,6 +5,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,6 +22,7 @@ import (
 	"vpncheck/internal/classify"
 	"vpncheck/internal/guard"
 	"vpncheck/internal/i18n"
+	"vpncheck/internal/install"
 	"vpncheck/internal/limiter"
 	"vpncheck/internal/model"
 	"vpncheck/internal/registry"
@@ -31,6 +33,7 @@ import (
 	"vpncheck/internal/store"
 	"vpncheck/internal/sysenv"
 	"vpncheck/internal/sysproxy"
+	"vpncheck/internal/update"
 )
 
 // Deps are the wired components.
@@ -47,6 +50,8 @@ type Deps struct {
 	Logger       *log.Logger
 	// Demo marks the QA mode with fabricated results (see package demo).
 	Demo bool
+	// Update checks for a newer release after a run, at most once a day.
+	Update *update.Checker
 }
 
 // API holds mutable state shared by handlers.
@@ -69,10 +74,21 @@ func Mount(d Deps) *API {
 	if d.RegistryInfo.Invalid != "" {
 		a.warnings = append(a.warnings, i18n.T("Файл реестра не прошёл проверку и не применён: ")+d.RegistryInfo.Invalid)
 	}
+	if d.Update != nil && d.Runner != nil {
+		d.Runner.SetAfterRun(func(p runner.Prober) {
+			a.mu.Lock()
+			off := a.settings.UpdateCheckOff
+			a.mu.Unlock()
+			if !off && d.Update.Due() {
+				d.Update.Check(context.Background(), p.FetchSmall)
+			}
+		})
+	}
 	s := apiRouter{d.Server}
 	s.HandleAPI("GET /api/i18n/{lang}", a.handleCatalog)
 	s.HandleAPI("GET /api/state", a.handleState)
 	s.HandleAPI("PUT /api/settings", a.handlePutSettings)
+	s.HandleAPI("POST /api/install", a.handleInstall)
 	s.HandleAPI("POST /api/run", a.handleStartRun)
 	s.HandleAPI("POST /api/run/cancel", a.handleCancelRun)
 	s.HandleAPI("GET /api/run/current", a.handleCurrentRun)
@@ -198,6 +214,37 @@ func viewOf(run *model.Run, prog runner.Progress) currentView {
 	return v
 }
 
+// executable is the running program file ("" if unknown).
+func executable() string {
+	p, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return p
+}
+
+// handleInstall copies the program to the per-user program folder and creates
+// shortcuts (Start menu and desktop, application menu, ~/Applications).
+func (a *API) handleInstall(w http.ResponseWriter, _ *http.Request) {
+	if a.d.Demo {
+		writeErr(w, http.StatusBadRequest, "demo", i18n.T("В демо-режиме программа не устанавливается."), nil)
+		return
+	}
+	dest, err := install.Install(executable())
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, "install", i18n.T("Не удалось установить: %s", err), nil)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"dest": dest, "install": install.State(executable())})
+}
+
+func (a *API) updateView() any {
+	if a.d.Update == nil {
+		return nil
+	}
+	return a.d.Update.View(app.Version)
+}
+
 func (a *API) handleState(w http.ResponseWriter, _ *http.Request) {
 	a.mu.Lock()
 	settings := a.settings
@@ -217,6 +264,8 @@ func (a *API) handleState(w http.ResponseWriter, _ *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"app":         map[string]any{"name": app.Name, "version": app.Version, "dataDir": a.d.Store.Dir(), "demo": a.d.Demo, "systemLang": i18n.Normalize(i18n.SystemLocale()), "systemLocale": i18n.SystemLocale()},
+		"update":      a.updateView(),
+		"install":     install.State(executable()),
 		"settings":    settings,
 		"warnings":    warnings,
 		"registry":    map[string]any{"endpoints": a.d.Registry.List(), "groups": groups, "profileVersion": registry.ProfileVersion},

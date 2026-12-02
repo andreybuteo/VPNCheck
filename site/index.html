@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN Check — что открывается через ваш VPN и почему</title>
+<meta name="description" content="Бесплатная программа для Windows, macOS и Linux: проверяет, какие сервисы открываются через ваш VPN, объясняет причину, если нет, меряет скорость и показывает IP выхода. Один файл, без установки. Free tool that checks which services work through your VPN and explains why not.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#15171b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VPN Check">
+<meta property="og:title" content="VPN Check — VPN, маршрут или сам сервис?">
+<meta property="og:description" content="Проверяет, какие сервисы открываются через ваш VPN, и объясняет, почему не открываются остальные. Windows, macOS, Linux. Бесплатно, открытый код.">
+<meta property="og:url" content="https://andreybuteo.github.io/VPNCheck/">
+<meta property="og:image" content="https://andreybuteo.github.io/VPNCheck/img/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="VPN Check: карточки сервисов с причинами недоступности">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://andreybuteo.github.io/VPNCheck/img/social-preview.png">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js"></script>
+</head>
+<body>
+
+<a class="skip" href="#main"><span lang="ru">К содержанию</span><span lang="en">Skip to content</span></a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#top" aria-label="VPN Check">
+      <img src="img/logo.svg" alt="" width="28" height="28">
+      <span>VPN Check</span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#features"><span lang="ru">Возможности</span><span lang="en">Features</span></a>
+      <a href="#run"><span lang="ru">Запуск</span><span lang="en">Run</span></a>
+      <a href="#install"><span lang="ru">Установка</span><span lang="en">Install</span></a>
+      <a href="#privacy"><span lang="ru">Приватность</span><span lang="en">Privacy</span></a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh" href="https://github.com/andreybuteo/VPNCheck" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        <span class="gh-label">GitHub</span>
+      </a>
+      <div class="lang" role="group" aria-label="Язык / Language">
+        <button type="button" data-set-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="kicker"><span lang="ru">Бесплатно · Windows, macOS, Linux · открытый код</span><span lang="en">Free · Windows, macOS, Linux · open source</span></p>
+      <h1>
+        <span lang="ru">Виноват VPN, маршрут или&nbsp;сам сервис?</span>
+        <span lang="en">Is it the VPN, the route, or the&nbsp;service?</span>
+      </h1>
+      <p class="lead" lang="ru">VPN Check проверяет, какие сервисы открываются через ваш VPN, и&nbsp;объясняет, почему не&nbsp;открываются остальные. Заодно меряет скорость и&nbsp;показывает, в&nbsp;какой стране вы&nbsp;«выходите» в&nbsp;интернет.</p>
+      <p class="lead" lang="en">VPN Check shows which services open through your VPN and explains why the others don't. It also measures the speed and shows the country your traffic exits from.</p>
+
+      <div class="download" id="download">
+        <a class="btn-main" id="dl-main" href="https://github.com/andreybuteo/VPNCheck/releases/latest">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          <span class="btn-text">
+            <span class="btn-title" id="dl-title"><span lang="ru">Скачать</span><span lang="en">Download</span></span>
+            <span class="btn-sub" id="dl-sub"><span lang="ru">все версии на GitHub</span><span lang="en">all builds on GitHub</span></span>
+          </span>
+        </a>
+        <p class="dl-extra" id="dl-extra" hidden></p>
+        <p class="dl-mobile" id="dl-mobile" hidden>
+          <span lang="ru">Программа для компьютера. Откройте эту страницу на Windows, Mac или Linux — или выберите файл ниже.</span>
+          <span lang="en">This is a desktop app. Open this page on Windows, a Mac or Linux, or pick a file below.</span>
+        </p>
+        <div class="dl-all">
+          <span class="dl-all-label"><span lang="ru">Все варианты:</span><span lang="en">All builds:</span></span>
+          <ul>
+            <li><a data-os="windows" href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-windows-amd64.zip">Windows <small>x64 · zip</small></a></li>
+            <li><a data-os="macos" href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-macos.tar.gz">macOS <small><span lang="ru">M1–M4 и Intel</span><span lang="en">M1–M4 and Intel</span> · tar.gz</small></a></li>
+            <li><a data-os="linux" href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-amd64.tar.gz">Linux <small>x64 · tar.gz</small></a></li>
+            <li><a data-os="linux-arm" href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-arm64.tar.gz">Linux <small>ARM64 · tar.gz</small></a></li>
+          </ul>
+          <p class="dl-links">
+            <a href="https://github.com/andreybuteo/VPNCheck/releases/latest"><span lang="ru">Страница выпуска и прошлые версии</span><span lang="en">Release page and older versions</span></a>
+            <span class="dot" aria-hidden="true">·</span>
+            <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/SHA256SUMS.txt"><span lang="ru">Контрольные суммы SHA-256</span><span lang="en">SHA-256 checksums</span></a>
+          </p>
+        </div>
+      </div>
+
+      <ul class="chips">
+        <li><span lang="ru">Один файл, без установки</span><span lang="en">One file, nothing to install</span></li>
+        <li><span lang="ru">Без прав администратора</span><span lang="en">No admin rights</span></li>
+        <li><span lang="ru">Без аккаунта и облака</span><span lang="en">No account, no cloud</span></li>
+        <li><span lang="ru">6 языков</span><span lang="en">6 languages</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <figure class="shot">
+      <img src="img/screenshot.png" width="1536" height="800" alt="Окно VPN Check: сводка проверки, замер скорости, журнал IP выхода и карточки сервисов с причинами проблем" data-alt-en="VPN Check window: check summary, speed test, exit IP log and service cards with the reasons for problems">
+      <figcaption>
+        <span lang="ru">Интерфейс открывается в браузере. На снимке демо-режим с подставными данными.</span>
+        <span lang="en">The interface opens in your browser. Shown here in demo mode with made-up data.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <h2><span lang="ru">Что умеет</span><span lang="en">What it does</span></h2>
+    <div class="grid features">
+      <article class="card">
+        <div class="ico" aria-hidden="true">✓</div>
+        <h3><span lang="ru">Что открывается</span><span lang="en">What opens</span></h3>
+        <p lang="ru">ChatGPT, Claude, Google, YouTube, Telegram, GitHub, Docker, npm, PyPI, Hugging Face, Microsoft, Cloudflare, Autodesk Fusion и&nbsp;ваши собственные HTTPS-адреса. На&nbsp;каждый узел — одно TLS-рукопожатие или один маленький запрос.</p>
+        <p lang="en">ChatGPT, Claude, Google, YouTube, Telegram, GitHub, Docker, npm, PyPI, Hugging Face, Microsoft, Cloudflare, Autodesk Fusion and your own HTTPS hosts. One TLS handshake or one small request per endpoint.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">?</div>
+        <h3><span lang="ru">Почему не открывается</span><span lang="en">Why it doesn't</span></h3>
+        <p lang="ru">Не просто «ошибка», а причина с советом: сервис не&nbsp;пускает из&nbsp;вашей страны выхода, DPI рвёт TLS-соединение, кто-то перехватывает TLS, подменён DNS, сработал лимит запросов. У&nbsp;каждого вывода указана уверенность.</p>
+        <p lang="en">Not just "error", but a reason with advice: the service refuses your exit country, DPI resets the TLS connection, TLS is intercepted, DNS is spoofed, a rate limit kicked in. Each verdict shows its confidence.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">⇄</div>
+        <h3><span lang="ru">Трафик мимо VPN</span><span lang="en">Traffic bypassing the VPN</span></h3>
+        <p lang="ru">Программа сама видит VPN-клиенты, TUN-адаптеры, маршрут и&nbsp;локальные прокси и&nbsp;предлагает нужный маршрут одной кнопкой. Проблемную группу можно проверить сразу по&nbsp;двум маршрутам — так видно, идёт ли трафик в&nbsp;обход VPN.</p>
+        <p lang="en">It finds running VPN clients, TUN adapters, the default route and local proxies, and offers the right route in one click. A problem group can be probed through two routes at once, which shows whether traffic bypasses the VPN.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">☄</div>
+        <h3><span lang="ru">Скорость</span><span lang="en">Speed</span></h3>
+        <p lang="ru">Задержка, скачивание и&nbsp;отдача через тот же маршрут — до&nbsp;ближайшего узла Cloudflare или до&nbsp;Hetzner. Скорость рисует летящая точка: с&nbsp;100&nbsp;Мбит/с она теплеет, с&nbsp;200 за&nbsp;ней тянется комета с&nbsp;искрами, с&nbsp;500 горит золотом.</p>
+        <p lang="en">Latency, download and upload through the same route, to Cloudflare's nearest node or to Hetzner. A flying dot draws the speed: it warms up from 100 Mbit/s, trails a comet with sparks from 200 and burns gold from 500.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">⚑</div>
+        <h3><span lang="ru">IP и страна выхода</span><span lang="en">Exit IP and country</span></h3>
+        <p lang="ru">Последние 10 проверок и&nbsp;замеров: адрес, флаг страны, время. Одинаковые адреса окрашены одинаково, поэтому смена выхода видна с&nbsp;первого взгляда.</p>
+        <p lang="en">The last 10 checks and speed tests: address, country flag, time. The same address always has the same colour, so a change of exit is obvious at a glance.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">⑂</div>
+        <h3><span lang="ru">Местные сайты напрямую</span><span lang="en">Local sites direct</span></h3>
+        <p lang="ru">Для России, Китая и&nbsp;Ирана программа проверяет раздельную маршрутизацию: местные сайты идут напрямую, остальное — через VPN. Если правило работает, на&nbsp;карточке флаг вашей страны, если нет — красная карточка и&nbsp;страна, через которую идёт трафик.</p>
+        <p lang="en">For Russia, China and Iran it checks split routing: local sites go direct, everything else through the VPN. If the rule works, the card shows your home flag; if not, it turns red and names the country the traffic goes through.</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">≡</div>
+        <h3><span lang="ru">История и отчёт</span><span lang="en">History and report</span></h3>
+        <p lang="ru">Последние 100 запусков, сравнение двух, выгрузка в&nbsp;JSON и&nbsp;CSV. Полный отчёт можно отдать администратору или нейросети с&nbsp;вопросом «почему не&nbsp;открывается».</p>
+        <p lang="en">The last 100 runs, side-by-side comparison, JSON and CSV export. The full report can go to an admin or to an AI assistant with the question "why doesn't it open".</p>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">文</div>
+        <h3><span lang="ru">Шесть языков</span><span lang="en">Six languages</span></h3>
+        <p lang="ru">Русский, English, Deutsch, 中文, فارسی, العربية. Язык подхватывается из&nbsp;системы и&nbsp;меняется в&nbsp;шапке; выводы и&nbsp;отчёты пишутся на&nbsp;нём&nbsp;же.</p>
+        <p lang="en">English, Русский, Deutsch, 中文, فارسی, العربية. The language follows your system and can be switched in the header; verdicts and reports use it too.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="run">
+  <div class="wrap">
+    <h2><span lang="ru">Как запустить</span><span lang="en">How to run</span></h2>
+    <p class="section-lead" lang="ru">Установка не&nbsp;нужна. Скачали, распаковали, запустили — интерфейс откроется в&nbsp;браузере и&nbsp;будет говорить только с&nbsp;вашим компьютером (127.0.0.1).</p>
+    <p class="section-lead" lang="en">Nothing to install. Download, unpack, run: the interface opens in your browser and talks only to your own computer (127.0.0.1).</p>
+    <div class="grid os3">
+      <article class="card os" data-os-card="windows">
+        <h3>Windows</h3>
+        <ol class="steps">
+          <li lang="ru">Скачайте <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-windows-amd64.zip"><code>VPNCheck-windows-amd64.zip</code></a> и&nbsp;распакуйте.</li>
+          <li lang="en">Download <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-windows-amd64.zip"><code>VPNCheck-windows-amd64.zip</code></a> and unpack it.</li>
+          <li lang="ru">Подключите VPN и&nbsp;запустите <code>VPNCheck.exe</code>.</li>
+          <li lang="en">Connect your VPN and run <code>VPNCheck.exe</code>.</li>
+          <li lang="ru">Проверьте маршрут в&nbsp;шапке и&nbsp;нажмите «Начать проверку». Скорость — кнопкой «Скорость».</li>
+          <li lang="en">Check the route in the header and press <b>Start check</b>. For speed, press <b>Speed</b>.</li>
+        </ol>
+      </article>
+      <article class="card os" data-os-card="macos">
+        <h3>macOS</h3>
+        <ol class="steps">
+          <li lang="ru">Скачайте <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-macos.tar.gz"><code>VPNCheck-macos.tar.gz</code></a> — один архив для Apple M1–M4 и&nbsp;Intel.</li>
+          <li lang="en">Download <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-macos.tar.gz"><code>VPNCheck-macos.tar.gz</code></a>, one archive for Apple M1–M4 and Intel.</li>
+          <li lang="ru">Распакуйте двойным щелчком в&nbsp;Finder.</li>
+          <li lang="en">Unpack it with a double click in Finder.</li>
+          <li lang="ru">Подключите VPN и&nbsp;запустите <code>vpncheck</code>. Если macOS не&nbsp;пускает — смотрите ниже.</li>
+          <li lang="en">Connect your VPN and run <code>vpncheck</code>. If macOS blocks it, see below.</li>
+        </ol>
+      </article>
+      <article class="card os" data-os-card="linux">
+        <h3>Linux</h3>
+        <ol class="steps">
+          <li lang="ru">Скачайте архив для своего процессора: <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-amd64.tar.gz">amd64</a> или <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-arm64.tar.gz">arm64</a>.</li>
+          <li lang="en">Download the archive for your CPU: <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-amd64.tar.gz">amd64</a> or <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/VPNCheck-linux-arm64.tar.gz">arm64</a>.</li>
+          <li><span lang="ru">Распакуйте:</span><span lang="en">Unpack it:</span>
+            <div class="cmd"><code>tar xzf VPNCheck-linux-amd64.tar.gz</code><button type="button" class="copy">Копировать</button></div>
+          </li>
+          <li><span lang="ru">Подключите VPN и&nbsp;в&nbsp;распакованной папке запустите:</span><span lang="en">Connect your VPN and, in the unpacked folder, run:</span>
+            <div class="cmd"><code>./vpncheck</code><button type="button" class="copy">Копировать</button></div>
+          </li>
+        </ol>
+        <p class="note" lang="ru">На&nbsp;сервере без рабочего стола: <code>./vpncheck --no-browser --port 18800</code>, пробросьте порт через <code>ssh -L 18800:127.0.0.1:18800</code> и&nbsp;откройте напечатанную ссылку у&nbsp;себя.</p>
+        <p class="note" lang="en">On a server without a desktop: <code>./vpncheck --no-browser --port 18800</code>, forward the port with <code>ssh -L 18800:127.0.0.1:18800</code> and open the printed link locally.</p>
+      </article>
+    </div>
+    <p class="hint" lang="ru">Закрытая вкладка не&nbsp;останавливает программу — выключайте её кнопкой питания в&nbsp;шапке. Повторный запуск не&nbsp;откроет вторую вкладку, а&nbsp;покажет уже открытую.</p>
+    <p class="hint" lang="en">Closing the tab does not stop the program; use the power button in the header. Starting it again brings the open tab forward instead of opening a second one.</p>
+  </div>
+</section>
+
+<section class="section" id="first-run">
+  <div class="wrap">
+    <h2><span lang="ru">Первый запуск: предупреждение системы</span><span lang="en">First launch: the system warning</span></h2>
+    <p class="section-lead" lang="ru">У&nbsp;программы нет платной цифровой подписи, поэтому при первом запуске система переспросит. Это нормально. Отключать защиту не&nbsp;нужно — лучше сверьте контрольную сумму архива с&nbsp;файлом <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a> со&nbsp;страницы выпуска.</p>
+    <p class="section-lead" lang="en">The program has no paid code signature, so the system asks once on first launch. That's expected. Don't switch protection off; compare the archive's checksum with <a href="https://github.com/andreybuteo/VPNCheck/releases/latest/download/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a> from the release page instead.</p>
+    <div class="grid os3">
+      <article class="card os" data-os-card="windows">
+        <h3>Windows</h3>
+        <p lang="ru">Появится синее окно «Windows защитила ваш компьютер».</p>
+        <p lang="en">A blue "Windows protected your PC" window appears.</p>
+        <ol class="flow">
+          <li><span lang="ru">Нажмите «Подробнее»</span><span lang="en">Click <b>More info</b></span></li>
+          <li><span lang="ru">затем «Выполнить в&nbsp;любом случае»</span><span lang="en">then <b>Run anyway</b></span></li>
+        </ol>
+        <p class="note"><span lang="ru">Контрольная сумма в&nbsp;PowerShell:</span><span lang="en">Checksum in PowerShell:</span></p>
+        <div class="cmd"><code>Get-FileHash .\VPNCheck-windows-amd64.zip -Algorithm SHA256</code><button type="button" class="copy">Копировать</button></div>
+      </article>
+      <article class="card os" data-os-card="macos">
+        <h3>macOS</h3>
+        <p lang="ru">macOS скажет, что не&nbsp;удаётся проверить разработчика.</p>
+        <p lang="en">macOS says it cannot verify the developer.</p>
+        <ol class="flow">
+          <li><span lang="ru">Откройте «Системные настройки»</span><span lang="en">Open <b>System Settings</b></span></li>
+          <li><span lang="ru">«Конфиденциальность и&nbsp;безопасность»</span><span lang="en"><b>Privacy &amp; Security</b></span></li>
+          <li><span lang="ru">«Всё равно открыть»</span><span lang="en"><b>Open Anyway</b></span></li>
+        </ol>
+        <p class="note"><span lang="ru">Или одной командой в&nbsp;Терминале, в&nbsp;папке с&nbsp;программой:</span><span lang="en">Or one command in Terminal, in the program's folder:</span></p>
+        <div class="cmd"><code>xattr -dr com.apple.quarantine vpncheck</code><button type="button" class="copy">Копировать</button></div>
+        <p class="note"><span lang="ru">Контрольная сумма:</span><span lang="en">Checksum:</span></p>
+        <div class="cmd"><code>shasum -a 256 VPNCheck-macos.tar.gz</code><button type="button" class="copy">Копировать</button></div>
+      </article>
+      <article class="card os" data-os-card="linux">
+        <h3>Linux</h3>
+        <p lang="ru">Предупреждений не&nbsp;будет: архив уже хранит право на&nbsp;запуск. Распакуйте и&nbsp;запустите.</p>
+        <p lang="en">No warning here: the archive keeps the executable bit. Unpack and run.</p>
+        <div class="cmd"><code>tar xzf VPNCheck-linux-amd64.tar.gz</code><button type="button" class="copy">Копировать</button></div>
+        <div class="cmd"><code>./vpncheck</code><button type="button" class="copy">Копировать</button></div>
+        <p class="note"><span lang="ru">Контрольная сумма:</span><span lang="en">Checksum:</span></p>
+        <div class="cmd"><code>sha256sum VPNCheck-linux-amd64.tar.gz</code><button type="button" class="copy">Копировать</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="install">
+  <div class="wrap">
+    <h2><span lang="ru">Установка одной командой</span><span lang="en">Install with one command</span></h2>
+    <p class="section-lead" lang="ru">Если вы пользуетесь менеджером пакетов, программу можно поставить и&nbsp;обновлять через него.</p>
+    <p class="section-lead" lang="en">If you use a package manager, you can install and update the program with it.</p>
+    <div class="grid os3">
+      <article class="card os" data-os-card="windows">
+        <h3>Scoop <small>Windows</small></h3>
+        <div class="cmd"><code>scoop bucket add vpncheck https://github.com/andreybuteo/VPNCheck</code><button type="button" class="copy">Копировать</button></div>
+        <div class="cmd"><code>scoop install vpncheck</code><button type="button" class="copy">Копировать</button></div>
+      </article>
+      <article class="card os" data-os-card="macos linux">
+        <h3>Homebrew <small>macOS, Linux</small></h3>
+        <div class="cmd"><code>brew tap andreybuteo/vpncheck https://github.com/andreybuteo/VPNCheck</code><button type="button" class="copy">Копировать</button></div>
+        <div class="cmd"><code>brew install vpncheck</code><button type="button" class="copy">Копировать</button></div>
+      </article>
+      <article class="card os soon">
+        <h3>winget <small>Windows</small> <span class="badge"><span lang="ru">скоро</span><span lang="en">soon</span></span></h3>
+        <p lang="ru">Пакет для winget готовится. Пока ставьте через Scoop или скачайте архив.</p>
+        <p lang="en">A winget package is on the way. For now, use Scoop or download the archive.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="wrap">
+    <h2><span lang="ru">Бережно к серверам и&nbsp;к&nbsp;вам</span><span lang="en">Gentle on servers, private for you</span></h2>
+    <div class="grid two">
+      <article class="card">
+        <h3><span lang="ru">Не нагружает чужие серверы</span><span lang="en">Doesn't load anyone's servers</span></h3>
+        <ul class="list" lang="ru">
+          <li>Не больше 4 проверок сразу и&nbsp;одна на&nbsp;хост, пауза между запусками (по&nbsp;умолчанию 60&nbsp;с), без повторов.</li>
+          <li>Получив 403 или CAPTCHA, хост в&nbsp;этом запуске больше не&nbsp;трогает; после 429 ждёт, сколько попросили.</li>
+          <li>Замер скорости — только по&nbsp;кнопке: 8&nbsp;с на&nbsp;этап, не&nbsp;больше ~150&nbsp;МБ вниз и&nbsp;50&nbsp;МБ вверх, 3&nbsp;минуты между замерами, до&nbsp;20 в&nbsp;сутки.</li>
+          <li>Честно представляется как <code>VPNCheck</code> и&nbsp;не&nbsp;притворяется браузером.</li>
+        </ul>
+        <ul class="list" lang="en">
+          <li>At most 4 probes at a time and one per host, a pause between runs (60 s by default), no retries.</li>
+          <li>After a 403 or a CAPTCHA the host is left alone for that run; after a 429 it waits as long as asked.</li>
+          <li>Speed test only on request: 8 s per phase, about 150 MB down and 50 MB up at most, 3 minutes between tests, up to 20 a day.</li>
+          <li>An honest <code>VPNCheck</code> user agent, no browser impersonation.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3><span lang="ru">Ваши данные остаются у&nbsp;вас</span><span lang="en">Your data stays with you</span></h3>
+        <ul class="list" lang="ru">
+          <li>Без аккаунта и&nbsp;облака. Интерфейс общается только с&nbsp;вашим компьютером.</li>
+          <li>История и&nbsp;настройки лежат на&nbsp;вашем диске.</li>
+          <li>Только наблюдает: маршруты, прокси и&nbsp;правила VPN-клиента не&nbsp;меняет, поэтому выключить VPN не&nbsp;может.</li>
+          <li>В&nbsp;отчётах ваш IP и&nbsp;адреса прокси скрыты, пока вы сами не&nbsp;включите их.</li>
+        </ul>
+        <ul class="list" lang="en">
+          <li>No account, no cloud. The interface talks only to your own computer.</li>
+          <li>History and settings stay on your disk.</li>
+          <li>It only observes: routes, proxies and VPN client rules are never changed, so it cannot switch your VPN off.</li>
+          <li>Your IP and proxy addresses are hidden in reports unless you include them yourself.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="hint" lang="ru">Честно о&nbsp;пределах: проверяются контрольные узлы, а&nbsp;не&nbsp;всё приложение целиком. Открылась страница YouTube — ещё не&nbsp;значит, что пойдёт видео. Выводы — эвристики, у&nbsp;каждого указана уверенность.</p>
+    <p class="hint" lang="en">Honest limits: it checks reference endpoints, not whole applications. A reachable YouTube page doesn't prove that video plays. Verdicts are heuristics, and each shows its confidence.</p>
+  </div>
+</section>
+
+<section class="section cta">
+  <div class="wrap"><div class="cta-row">
+    <div>
+      <h2><span lang="ru">Открытый код, лицензия MIT</span><span lang="en">Open source, MIT license</span></h2>
+      <p lang="ru">Исходники, выпуски и&nbsp;история изменений — на&nbsp;GitHub. Нашли ошибку или неточный перевод — напишите в&nbsp;issues.</p>
+      <p lang="en">Source code, releases and the changelog are on GitHub. Found a bug or a clumsy translation? Open an issue.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="btn" href="https://github.com/andreybuteo/VPNCheck"><span lang="ru">Код на GitHub</span><span lang="en">Code on GitHub</span></a>
+      <a class="btn ghost" href="#download"><span lang="ru">Скачать</span><span lang="en">Download</span></a>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span>VPN Check</span>
+    <a href="https://github.com/andreybuteo/VPNCheck">GitHub</a>
+    <a href="https://github.com/andreybuteo/VPNCheck/releases/latest"><span lang="ru">Выпуски</span><span lang="en">Releases</span></a>
+    <a href="https://github.com/andreybuteo/VPNCheck/issues"><span lang="ru">Сообщить о&nbsp;проблеме</span><span lang="en">Report an issue</span></a>
+    <a href="https://github.com/andreybuteo/VPNCheck/blob/main/LICENSE"><span lang="ru">Лицензия MIT</span><span lang="en">MIT license</span></a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

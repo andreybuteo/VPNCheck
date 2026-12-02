@@ -7,7 +7,7 @@ import {
   LEVEL_ICON, KIND_NAME,
 } from "./core.js";
 import { renderHeader, selectedIDs } from "./header.js";
-import { backToCurrent } from "./history.js";
+import { backToCurrent, returnToLatestRun } from "./history.js";
 import { speedNote } from "./speed.js";
 import { staleRun, runTime, ageText, staleHint } from "./stale.js";
 
@@ -153,7 +153,13 @@ export function renderStatus() {
   const prog = S.view.progress || {};
   const st = prog.runId === run.id ? prog.status : run.status;
   const note = [];
-  if (S.viewingHistory) note.push(el("span", { class: runIsStale() ? "st old" : "" }, t("Просмотр запуска от %s из истории", fmtTime(run.startedAt)) + (runIsStale() ? " (" + ageText(runTime(run)) + ")" : "") + " · ", el("button", { type: "button", class: "btn-link", onclick: backToCurrent }, t("к текущему"))));
+  const picked = S.viewingHistory && S.ipPick && S.ipPick.kind === "run" && S.ipPick.id === run.id;
+  if (picked) {
+    // picked in the exit-IP strip: say clearly that a past result is shown, with its IP
+    const ip = run.externalIp && (run.externalIp.after || run.externalIp.before);
+    note.push(el("span", { class: "st pick" }, (ip ? t("Показан результат проверки от %s, IP %s", fmtTime(run.startedAt), ip) : t("Показан результат проверки от %s", fmtTime(run.startedAt)))
+      + (runIsStale() ? " (" + ageText(runTime(run)) + ")" : "") + " · ", el("button", { type: "button", class: "btn-link", onclick: returnToLatestRun }, t("вернуться к текущему"))));
+  } else if (S.viewingHistory) note.push(el("span", { class: runIsStale() ? "st old" : "" }, t("Просмотр запуска от %s из истории", fmtTime(run.startedAt)) + (runIsStale() ? " (" + ageText(runTime(run)) + ")" : "") + " · ", el("button", { type: "button", class: "btn-link", onclick: backToCurrent }, t("к текущему"))));
   if (st === "running") note.push(el("span", { class: "st" }, icon("spin", "spin"), " " + t("Идёт проверка: %d из %d", prog.done || 0, prog.total || 0)));
   const msg = run.message || prog.message;
   if (msg) note.push(el("span", { class: "st warn", text: msg }));

@@ -1,5 +1,5 @@
 // Package sysproxy reads the user's system proxy settings (Windows WinINET,
-// GNOME or KDE on Linux: the ones browsers use) and the proxy environment variables. The result is a hint for
+// GNOME or KDE on Linux, scutil on macOS: the ones browsers use) and the proxy environment variables. The result is a hint for
 // the user only: the application never applies it automatically, and
 // net/http's ProxyFromEnvironment is never used for probes.
 package sysproxy
@@ -17,7 +17,7 @@ import (
 // Hint is what was detected.
 type Hint struct {
 	Found     bool               `json:"found"`
-	System    string             `json:"system,omitempty"` // "WinINET", "GNOME", "KDE"
+	System    string             `json:"system,omitempty"` // "WinINET", "GNOME", "KDE", "macOS"
 	Sources   []string           `json:"sources"`
 	Enabled   bool               `json:"enabled"`
 	Server    string             `json:"server,omitempty"`

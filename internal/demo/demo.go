@@ -124,6 +124,10 @@ func (p *Prober) FetchSmall(ctx context.Context, url string, limit int64) (model
 	case <-ctx.Done():
 		return model.HTTPResult{}, nil, ctx.Err()
 	}
+	if strings.Contains(url, "api.github.com") {
+		// The demo always "finds" version 9.9, so the update badge can be seen.
+		return model.HTTPResult{Status: 200}, []byte(`{"tag_name":"v9.9","html_url":"https://github.com/andreybuteo/VPNCheck/releases/latest"}`), nil
+	}
 	if strings.Contains(url, "bilibili.com") || strings.Contains(url, "ifconfig.ir") {
 		// The other home countries go through the VPN in the demo: red cards.
 		if p.o.Route.Mode == model.RouteProxy {

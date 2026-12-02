@@ -59,6 +59,13 @@ export async function openHistory(id) {
     S.expanded = null; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (e) { toast(t("Не удалось открыть запуск: %s", e.message), true); }
 }
+// returnToLatestRun leaves a past run picked in the exit-IP strip: back to the
+// current run, or to the latest saved one (as on opening the page).
+export async function returnToLatestRun() {
+  S.ipPick = null;
+  if (S.state.current.run || !(S.state.history || []).length) { backToCurrent(); return; }
+  await openHistory(S.state.history[0].id);
+}
 export function backToCurrent() { S.viewingHistory = false; S.view = S.state.current.run ? S.state.current : null; S.expanded = null; renderAll(); }
 
 async function copySummary(id) {

@@ -190,7 +190,7 @@ func (s *Server) routes() {
 	s.api.HandleFunc("GET /api/ping", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now().UTC()})
 	})
-	s.mux.HandleFunc("GET /api/instance", s.handleInstance) // unauthenticated, minimal
+	s.mux.HandleFunc("GET /api/instance", s.handleInstance)     // unauthenticated, minimal
 	s.mux.HandleFunc("POST /api/instance/focus", s.handleFocus) // authorised by the launch token
 	s.mux.Handle("/", s.staticHandler())
 }
